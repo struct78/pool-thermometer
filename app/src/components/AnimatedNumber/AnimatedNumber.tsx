@@ -8,7 +8,11 @@ type AnimatedNumberProps = {
   value?: number
 }
 
-export const AnimatedNumber: FC<AnimatedNumberProps> = ({ onChange, duration = 100, value = 0.00 }) => {
+export const AnimatedNumber: FC<AnimatedNumberProps> = ({
+  onChange,
+  duration = 100,
+  value = 0.0,
+}) => {
   const [currentValue, setCurrentValue] = useState(value)
   const [previousValue, setPreviousValue] = useState(value)
   const [startTime, setStartTime] = useState(new Date().getTime())
@@ -39,7 +43,7 @@ export const AnimatedNumber: FC<AnimatedNumberProps> = ({ onChange, duration = 1
 
     if (now - startTime < duration) {
       const percentage = (now - startTime) / duration
-      const nextValue = previousValue + (diff * easing(percentage))
+      const nextValue = previousValue + diff * easing(percentage)
 
       setCurrentValue(nextValue)
 
@@ -60,6 +64,6 @@ export const AnimatedNumber: FC<AnimatedNumberProps> = ({ onChange, duration = 1
   useEffect(() => {
     requestAnimationFrame(animate)
   }, [startTime])
-  
+
   return <span>{currentValue.toFixed(2).padStart(5, "0")}</span>
 }

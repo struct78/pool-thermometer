@@ -1,3 +1,3 @@
 export interface IdGeneratorPort {
-  nextId(): string;
+  nextId(): string
 }

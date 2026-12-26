@@ -1,7 +1,7 @@
-import { defineRailway, github, postgres, project, service } from "railway/iac";
+import { defineRailway, github, postgres, project, service } from "railway/iac"
 
 export default defineRailway(() => {
-  const database = postgres("postgres");
+  const database = postgres("postgres")
 
   const api = service("temperature-api", {
     source: github("struct78/iot-pool-temperature-sensor", {
@@ -13,7 +13,7 @@ export default defineRailway(() => {
     env: {
       DATABASE_URL: database.env.DATABASE_URL,
     },
-  });
+  })
 
   const web = service("temperature-web", {
     source: github("struct78/iot-pool-temperature-sensor", {
@@ -21,9 +21,9 @@ export default defineRailway(() => {
     }),
     build: "pnpm run build",
     start: "pnpm run start -- -H 0.0.0.0 -p $PORT",
-  });
+  })
 
   return project("iot-pool-temperature-sensor", {
     resources: [database, api, web],
-  });
-});
+  })
+})

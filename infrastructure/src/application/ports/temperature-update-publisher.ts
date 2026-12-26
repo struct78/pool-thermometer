@@ -1,5 +1,5 @@
-import type { TemperatureReading } from "../../domain/temperature-reading";
+import type { TemperatureReading } from "../../domain/temperature-reading"
 
 export interface TemperatureUpdatePublisher {
-  publishLatest(reading: TemperatureReading): void;
+  publishLatest(reading: TemperatureReading): void
 }

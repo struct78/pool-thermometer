@@ -1,10 +1,10 @@
 "use client"
-import { formatDistance } from "date-fns";
-import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import { BiLogoGithub as GithubLogo } from "react-icons/bi";
-import { AnimatedNumber } from "../AnimatedNumber/AnimatedNumber";
-import { apiWebSocketUrl } from "~/lib/api";
+import { formatDistance } from "date-fns"
+import Link from "next/link"
+import { useEffect, useRef, useState } from "react"
+import { BiLogoGithub as GithubLogo } from "react-icons/bi"
+import { AnimatedNumber } from "../AnimatedNumber/AnimatedNumber"
+import { apiWebSocketUrl } from "~/lib/api"
 
 type QueryProps = {
   date: number
@@ -60,14 +60,20 @@ export const Query = ({
   const [date, setDate] = useState<number>(serverDate)
   const [lastEventTime, setLastEventTime] = useState<number>(serverDate)
   const [temperature, setTemperature] = useState<number>(serverTemperature)
-  const [feel, setFeel] = useState<keyof typeof styles>(getKeyFromTemperature(temperature))
+  const [feel, setFeel] = useState<keyof typeof styles>(
+    getKeyFromTemperature(temperature),
+  )
 
   const socketRef = useRef<WebSocket | null>(null)
   const reconnectTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const formattedTime = date ? new Date(date) : null
-  const lastUpdatedDate = formattedTime ? `${formatDistance(formattedTime, new Date(), { includeSeconds: true })} ago` : "-"
-  const lastEventUpdated = lastEventTime ? `${formatDistance(lastEventTime, new Date(), { includeSeconds: true })} ago` : lastUpdatedDate
+  const lastUpdatedDate = formattedTime
+    ? `${formatDistance(formattedTime, new Date(), { includeSeconds: true })} ago`
+    : "-"
+  const lastEventUpdated = lastEventTime
+    ? `${formatDistance(lastEventTime, new Date(), { includeSeconds: true })} ago`
+    : lastUpdatedDate
 
   const handleChange = (value: number) => {
     setFeel(getKeyFromTemperature(value))
@@ -98,9 +104,14 @@ export const Query = ({
 
       socket.onmessage = (event) => {
         try {
-          const payload = JSON.parse(event.data as string) as TemperatureStreamPayload
+          const payload = JSON.parse(
+            event.data as string,
+          ) as TemperatureStreamPayload
 
-          if (typeof payload.date === "number" && typeof payload.temperature === "number") {
+          if (
+            typeof payload.date === "number" &&
+            typeof payload.temperature === "number"
+          ) {
             setDate(payload.date)
             setTemperature(payload.temperature)
             setLastEventTime(new Date().getTime())
@@ -143,7 +154,7 @@ export const Query = ({
     <main
       className={`flex h-screen w-screen flex-col items-center justify-center text-white transition-colors duration-500 ${styles[feel]}`}
     >
-      <h1 className="leading-none text-md font-extralight sm:text-lg lg:text-xl">
+      <h1 className="text-md font-extralight leading-none sm:text-lg lg:text-xl">
         <AnimatedNumber
           duration={4000}
           onChange={handleChange}
@@ -151,13 +162,15 @@ export const Query = ({
         />
         &deg;
       </h1>
-      <h5 className="text-sm sm:text-md">
-        {emojis[feel]}
-      </h5>
-      <h6 className="text-xxs sm:text-xs">Pool temperature was measured {lastUpdatedDate}</h6>
-      <h6 className="text-xxs sm:text-xs">Stream last update {lastEventUpdated}</h6>
+      <h5 className="text-sm sm:text-md">{emojis[feel]}</h5>
+      <h6 className="text-xxs sm:text-xs">
+        Pool temperature was measured {lastUpdatedDate}
+      </h6>
+      <h6 className="text-xxs sm:text-xs">
+        Stream last update {lastEventUpdated}
+      </h6>
       <Link href="https://github.com/struct78/iot-pool-temperature-sensor">
-        <GithubLogo className="w-4 h-4 mt-8 md:h-8 md:w-8" />
+        <GithubLogo className="mt-8 h-4 w-4 md:h-8 md:w-8" />
       </Link>
     </main>
   )

@@ -1,3 +1,3 @@
 export interface TimePort {
-  now(): number;
+  now(): number
 }

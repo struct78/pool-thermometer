@@ -4,24 +4,28 @@
 
 This project was inspired by my children, who kept asking to go outside to check if the pool was warm or not. Which prompted some questions:
 
-1) How warm is warm enough for everyone?
-2) How cold does the pool get in winter?
-3) Why are you asking me? Check the website! [canwegointhepool.com](https://canwegointhepool.com)
+1. How warm is warm enough for everyone?
+2. How cold does the pool get in winter?
+3. Why are you asking me? Check the website! [canwegointhepool.com](https://canwegointhepool.com)
 
 #### Oh hell no
+
 ![Cold](https://raw.githubusercontent.com/struct78/iot-pool-temperature-sensor/master/app/public/cold.png)
 
 #### You can go in, I'm just going to watch
+
 ![Not bad](https://raw.githubusercontent.com/struct78/iot-pool-temperature-sensor/master/app/public/not-bad.png)
 
 #### Woohoo! Let's go!
+
 ![Perfect](https://raw.githubusercontent.com/struct78/iot-pool-temperature-sensor/master/app/public/perfect.png)
 
-
 ## How to install
+
 Clone this repository.
 
 ## Infrastructure (Railway)
+
 The platform now runs on Railway:
 
 - Railway service for the API
@@ -61,6 +65,7 @@ Run the SQL in `infrastructure/sql/init.sql` on your Railway Postgres instance.
 - `PORT` (optional)
 
 ## App
+
 The web app is a simple Next.js site that pulls the latest temperature from the Railway API.
 
 To install dependencies:
@@ -97,22 +102,25 @@ pnpm build
 ```
 
 ## Arduino
+
 The code for the Arduino project is also included. You will need the following items for it to work:
 
-| Item | Price |
--------|---------
-[Arduino Uno Wifi Rev2](https://core-electronics.com.au/arduino-uno-wifi-rev2.html) | AUD$96.90
-[ProtoShield + Mini Breadboard for Arduino](https://core-electronics.com.au/protoshield-mini-breadboard-for-arduino.html) | AUD$8.25
-[Temperature Sensor - Waterproof (DS18B20)](https://core-electronics.com.au/temperature-sensor-waterproof-ds18b20.html) | AUD$21.13
-[Flanged Weatherproof Enclosure With PG-7 Cable Glands](https://core-electronics.com.au/flanged-weatherproof-enclosure-with-pg-7-cable-glands.html) | AUD$28.10
-[5mm Pitch 2-Pin Screw Terminal Block](https://core-electronics.com.au/2-pin-screw-terminal-block-5mm-pitch.html) | AUD$0.44
-[POLOLU-2443 - Screw Terminal Block: 3-Pin, 5 mm Pitch, Top Entry](https://core-electronics.com.au/screw-terminal-block-3-pin-5-mm-pitch-top-entry-4-pack.html) | AUD$3.44
-[Jumper wires](https://core-electronics.com.au/jumbo-jumper-wire-kit-for-solderless-breadboard-350-pcs.html) | AUD$27.50
-----------------
+| Item                                                                                                                                                            | Price     |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
+| [Arduino Uno Wifi Rev2](https://core-electronics.com.au/arduino-uno-wifi-rev2.html)                                                                             | AUD$96.90 |
+| [ProtoShield + Mini Breadboard for Arduino](https://core-electronics.com.au/protoshield-mini-breadboard-for-arduino.html)                                       | AUD$8.25  |
+| [Temperature Sensor - Waterproof (DS18B20)](https://core-electronics.com.au/temperature-sensor-waterproof-ds18b20.html)                                         | AUD$21.13 |
+| [Flanged Weatherproof Enclosure With PG-7 Cable Glands](https://core-electronics.com.au/flanged-weatherproof-enclosure-with-pg-7-cable-glands.html)             | AUD$28.10 |
+| [5mm Pitch 2-Pin Screw Terminal Block](https://core-electronics.com.au/2-pin-screw-terminal-block-5mm-pitch.html)                                               | AUD$0.44  |
+| [POLOLU-2443 - Screw Terminal Block: 3-Pin, 5 mm Pitch, Top Entry](https://core-electronics.com.au/screw-terminal-block-3-pin-5-mm-pitch-top-entry-4-pack.html) | AUD$3.44  |
+| [Jumper wires](https://core-electronics.com.au/jumbo-jumper-wire-kit-for-solderless-breadboard-350-pcs.html)                                                    | AUD$27.50 |
+
+---
 
 Total Spend: AUD $185.76
 
 ### How to run
+
 First create a `credentials.h` file.
 
 ```bash
@@ -121,6 +129,7 @@ cp credentials.h.example credentials.h
 ```
 
 Update the credentials:
+
 ```c++
 const char WIFI_SSID[] = "network";
 const char WIFI_PASSWORD[] = "password";
@@ -133,6 +142,7 @@ const char API_KEY[] = "replace-with-write-api-key";
 Connect the Arduino to your computer via USB and then deploy via the Arduino IDE.
 
 ### Diagram
+
 I've created a simple [Fritzing](https://fritzing.org) diagram which explains how to wire everything up: [Download Fritzing Diagram](https://raw.githubusercontent.com/struct78/iot-pool-temperature-sensor/master/arduino/diagram.fzz)
 
 ![IOT Pool Temperature Sensor Fritzing Diagram](https://raw.githubusercontent.com/struct78/iot-pool-temperature-sensor/master/arduino/diagram.svg)

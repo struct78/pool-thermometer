@@ -1,82 +1,85 @@
-import assert from "node:assert/strict";
-import test from "node:test";
-import { UnauthorizedError, ValidationError } from "../../src/application/errors/application-errors";
-import type { TemperatureRepository } from "../../src/application/ports/temperature-repository";
-import type { TemperatureUpdatePublisher } from "../../src/application/ports/temperature-update-publisher";
-import { RecordTemperature } from "../../src/application/use-cases/record-temperature";
-import type { TemperatureReading } from "../../src/domain/temperature-reading";
+import assert from "node:assert/strict"
+import test from "node:test"
+import {
+  UnauthorizedError,
+  ValidationError,
+} from "../../src/application/errors/application-errors"
+import type { TemperatureRepository } from "../../src/application/ports/temperature-repository"
+import type { TemperatureUpdatePublisher } from "../../src/application/ports/temperature-update-publisher"
+import { RecordTemperature } from "../../src/application/use-cases/record-temperature"
+import type { TemperatureReading } from "../../src/domain/temperature-reading"
 
 class FakeRepository implements TemperatureRepository {
   public lastRecorded:
     | {
-        date: number;
-        historyId: string;
-        temperature: number;
+        date: number
+        historyId: string
+        temperature: number
       }
-    | undefined;
+    | undefined
 
   async ping(): Promise<void> {}
 
   async getLatest() {
-    return null;
+    return null
   }
 
   async recordMeasurement(measurement: {
-    date: number;
-    historyId: string;
-    temperature: number;
+    date: number
+    historyId: string
+    temperature: number
   }): Promise<void> {
-    this.lastRecorded = measurement;
+    this.lastRecorded = measurement
   }
 }
 
 class FakeUpdatePublisher implements TemperatureUpdatePublisher {
-  public latestPublished: TemperatureReading | undefined;
+  public latestPublished: TemperatureReading | undefined
 
   publishLatest(reading: TemperatureReading): void {
-    this.latestPublished = reading;
+    this.latestPublished = reading
   }
 }
 
 test("records a valid temperature with generated id and current time", async () => {
-  const repository = new FakeRepository();
-  const publisher = new FakeUpdatePublisher();
+  const repository = new FakeRepository()
+  const publisher = new FakeUpdatePublisher()
   const useCase = new RecordTemperature(
     repository,
     { now: () => 1700000000000 },
     { nextId: () => "history-1" },
     publisher,
     "expected-key",
-  );
+  )
 
   await useCase.execute({
     providedApiKey: "expected-key",
     temperature: "26.5",
-  });
+  })
 
   assert.deepEqual(repository.lastRecorded, {
     date: 1700000000000,
     historyId: "history-1",
     temperature: 26.5,
-  });
+  })
 
   assert.deepEqual(publisher.latestPublished, {
     id: "current",
     date: 1700000000000,
     temperature: 26.5,
-  });
-});
+  })
+})
 
 test("rejects invalid api key", async () => {
-  const repository = new FakeRepository();
-  const publisher = new FakeUpdatePublisher();
+  const repository = new FakeRepository()
+  const publisher = new FakeUpdatePublisher()
   const useCase = new RecordTemperature(
     repository,
     { now: () => 1700000000000 },
     { nextId: () => "history-1" },
     publisher,
     "expected-key",
-  );
+  )
 
   await assert.rejects(
     useCase.execute({
@@ -84,19 +87,19 @@ test("rejects invalid api key", async () => {
       temperature: "26.5",
     }),
     UnauthorizedError,
-  );
-});
+  )
+})
 
 test("rejects invalid temperature", async () => {
-  const repository = new FakeRepository();
-  const publisher = new FakeUpdatePublisher();
+  const repository = new FakeRepository()
+  const publisher = new FakeUpdatePublisher()
   const useCase = new RecordTemperature(
     repository,
     { now: () => 1700000000000 },
     { nextId: () => "history-1" },
     publisher,
     "expected-key",
-  );
+  )
 
   await assert.rejects(
     useCase.execute({
@@ -104,5 +107,5 @@ test("rejects invalid temperature", async () => {
       temperature: "not-a-number",
     }),
     ValidationError,
-  );
-});
+  )
+})
