@@ -2,7 +2,6 @@ import {
   UnauthorizedError,
   ValidationError,
 } from "../errors/application-errors"
-import type { IdGeneratorPort } from "../ports/id-generator-port"
 import type { TemperatureCache } from "../ports/temperature-cache"
 import type { TemperatureRepository } from "../ports/temperature-repository"
 import type { TemperatureUpdatePublisher } from "../ports/temperature-update-publisher"
@@ -18,7 +17,6 @@ export class RecordTemperature {
     private readonly repository: TemperatureRepository,
     private readonly cache: TemperatureCache,
     private readonly timePort: TimePort,
-    private readonly idGenerator: IdGeneratorPort,
     private readonly updatePublisher: TemperatureUpdatePublisher,
     private readonly expectedApiKey: string,
   ) {}
@@ -39,11 +37,10 @@ export class RecordTemperature {
     await this.repository.recordMeasurement({
       temperature: parsedTemperature,
       date: now,
-      historyId: this.idGenerator.nextId(),
     })
 
     const latest = {
-      id: "current",
+      id: String(now),
       temperature: parsedTemperature,
       date: now,
     }

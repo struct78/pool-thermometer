@@ -14,9 +14,9 @@ export class PostgresTemperatureRepository implements TemperatureRepository {
 
   async getLatest(): Promise<TemperatureReading | null> {
     const result = await this.pool.query<TemperatureReading>(
-      `SELECT id, temperature, date
+      `SELECT id::text AS id, temperature, date
        FROM temperature_history
-       WHERE id = 'current'
+       ORDER BY date DESC, id DESC
        LIMIT 1`,
     )
 
@@ -24,33 +24,10 @@ export class PostgresTemperatureRepository implements TemperatureRepository {
   }
 
   async recordMeasurement(measurement: TemperatureMeasurement): Promise<void> {
-    const client = await this.pool.connect()
-
-    try {
-      await client.query("BEGIN")
-
-      await client.query(
-        `INSERT INTO temperature_history (id, temperature, date)
-         VALUES ($1, $2, $3)
-         ON CONFLICT (id)
-         DO UPDATE SET
-           temperature = EXCLUDED.temperature,
-           date = EXCLUDED.date`,
-        ["current", measurement.temperature, measurement.date],
-      )
-
-      await client.query(
-        `INSERT INTO temperature_history (id, temperature, date)
-         VALUES ($1, $2, $3)`,
-        [measurement.historyId, measurement.temperature, measurement.date],
-      )
-
-      await client.query("COMMIT")
-    } catch (error) {
-      await client.query("ROLLBACK")
-      throw error
-    } finally {
-      client.release()
-    }
+    await this.pool.query(
+      `INSERT INTO temperature_history (temperature, date)
+       VALUES ($1, $2)`,
+      [measurement.temperature, measurement.date],
+    )
   }
 }

@@ -9,7 +9,6 @@ import { WebSocketTemperatureGateway } from "./adapters/http/websocket-temperatu
 import { GetLatestTemperature } from "./application/use-cases/get-latest-temperature"
 import { HealthCheck } from "./application/use-cases/health-check"
 import { RecordTemperature } from "./application/use-cases/record-temperature"
-import { CryptoIdGenerator } from "./infrastructure/crypto-id-generator"
 import { EnvironmentConfigProvider } from "./infrastructure/config"
 import { SystemTime } from "./infrastructure/system-time"
 
@@ -41,7 +40,6 @@ const app = new HttpApiApp({
     repository,
     cache,
     new SystemTime(),
-    new CryptoIdGenerator(),
     webSocketGateway,
     config.writeApiKey,
   ),

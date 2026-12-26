@@ -30,6 +30,7 @@ export default defineRailway(() => {
       ALEXA_SKILL_ID: preserve(),
       ALEXA_ENDPOINT_PATH: "/alexa",
       ALEXA_VERIFY_SIGNATURE: "true",
+      WRITE_API_KEY: preserve(),
     },
   })
 

@@ -5,7 +5,7 @@ This folder now contains the backend API service that replaces the old AWS CDK s
 ## What this service does
 
 - `GET /app/read` returns the latest pool temperature entry.
-- `POST /arduino/write` stores a new reading and updates the `current` record.
+- `POST /arduino/write` stores a new reading in the append-only history table.
 - `GET /ws` upgrades to a WebSocket stream for live temperature updates.
 - `POST /alexa` handles Alexa skill requests.
 - `GET /health` checks API + database connectivity.
@@ -51,7 +51,7 @@ Run the SQL in `sql/init.sql` against your Railway Postgres instance:
 
 ```sql
 CREATE TABLE IF NOT EXISTS temperature_history (
-	id TEXT PRIMARY KEY,
+	id BIGSERIAL PRIMARY KEY,
 	temperature DOUBLE PRECISION NOT NULL,
 	date BIGINT NOT NULL
 );

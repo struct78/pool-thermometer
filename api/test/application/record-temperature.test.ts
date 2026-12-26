@@ -14,7 +14,6 @@ class FakeRepository implements TemperatureRepository {
   public lastRecorded:
     | {
         date: number
-        historyId: string
         temperature: number
       }
     | undefined
@@ -27,7 +26,6 @@ class FakeRepository implements TemperatureRepository {
 
   async recordMeasurement(measurement: {
     date: number
-    historyId: string
     temperature: number
   }): Promise<void> {
     this.lastRecorded = measurement
@@ -54,7 +52,7 @@ class FakeCache implements TemperatureCache {
   }
 }
 
-test("records a valid temperature with generated id and current time", async () => {
+test("records a valid temperature with current time", async () => {
   const repository = new FakeRepository()
   const cache = new FakeCache()
   const publisher = new FakeUpdatePublisher()
@@ -62,7 +60,6 @@ test("records a valid temperature with generated id and current time", async () 
     repository,
     cache,
     { now: () => 1700000000000 },
-    { nextId: () => "history-1" },
     publisher,
     "expected-key",
   )
@@ -74,18 +71,17 @@ test("records a valid temperature with generated id and current time", async () 
 
   assert.deepEqual(repository.lastRecorded, {
     date: 1700000000000,
-    historyId: "history-1",
     temperature: 26.5,
   })
 
   assert.deepEqual(publisher.latestPublished, {
-    id: "current",
+    id: "1700000000000",
     date: 1700000000000,
     temperature: 26.5,
   })
 
   assert.deepEqual(cache.latest, {
-    id: "current",
+    id: "1700000000000",
     date: 1700000000000,
     temperature: 26.5,
   })
@@ -99,7 +95,6 @@ test("rejects invalid api key", async () => {
     repository,
     cache,
     { now: () => 1700000000000 },
-    { nextId: () => "history-1" },
     publisher,
     "expected-key",
   )
@@ -121,7 +116,6 @@ test("rejects invalid temperature", async () => {
     repository,
     cache,
     { now: () => 1700000000000 },
-    { nextId: () => "history-1" },
     publisher,
     "expected-key",
   )

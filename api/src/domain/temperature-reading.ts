@@ -7,5 +7,4 @@ export interface TemperatureReading {
 export interface TemperatureMeasurement {
   temperature: number
   date: number
-  historyId: string
 }
