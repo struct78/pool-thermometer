@@ -153,7 +153,7 @@ export const Query = ({
         Pool temperature was measured {lastUpdatedDate}
       </h6>
       <h6 className="text-xxs sm:text-xs">
-        Websocket last message {lastEventUpdated}
+        Websocket updated {lastEventUpdated}
       </h6>
       <Link
         className="mt-4 text-xxs text-white/90 underline sm:text-xs"
