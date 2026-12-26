@@ -61,7 +61,8 @@ export class HttpApiApp {
 
     app.get("/app/history/30d", async (_req, res) => {
       try {
-        const history = await this.dependencies.getTemperatureHistory.execute(30)
+        const history =
+          await this.dependencies.getTemperatureHistory.execute(30)
         return res.status(200).json(history)
       } catch (error) {
         if (error instanceof ValidationError) {
@@ -69,7 +70,9 @@ export class HttpApiApp {
         }
 
         console.error(error)
-        return res.status(500).json({ error: "Failed to load temperature history" })
+        return res
+          .status(500)
+          .json({ error: "Failed to load temperature history" })
       }
     })
 

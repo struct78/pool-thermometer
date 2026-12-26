@@ -57,6 +57,8 @@ export const Query = ({
   date: serverDate,
   temperature: serverTemperature,
 }: QueryProps) => {
+  const [hasHydrated, setHasHydrated] = useState(false)
+  const [now, setNow] = useState(0)
   const [date, setDate] = useState<number>(serverDate)
   const [lastEventTime, setLastEventTime] = useState<number>(serverDate)
   const [temperature, setTemperature] = useState<number>(serverTemperature)
@@ -67,17 +69,31 @@ export const Query = ({
   const socketRef = useRef<WebSocket | null>(null)
   const reconnectTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  const formattedTime = date ? new Date(date) : null
-  const lastUpdatedDate = formattedTime
-    ? `${formatDistance(formattedTime, new Date(), { includeSeconds: true })} ago`
-    : "-"
-  const lastEventUpdated = lastEventTime
-    ? `${formatDistance(lastEventTime, new Date(), { includeSeconds: true })} ago`
-    : lastUpdatedDate
+  const lastUpdatedDate =
+    hasHydrated && date
+      ? `${formatDistance(new Date(date), new Date(now), { includeSeconds: true })} ago`
+      : "-"
+  const lastEventUpdated =
+    hasHydrated && lastEventTime
+      ? `${formatDistance(new Date(lastEventTime), new Date(now), { includeSeconds: true })} ago`
+      : "-"
 
   const handleChange = (value: number) => {
     setFeel(getKeyFromTemperature(value))
   }
+
+  useEffect(() => {
+    setHasHydrated(true)
+    setNow(Date.now())
+
+    const timer = setInterval(() => {
+      setNow(Date.now())
+    }, 1000)
+
+    return () => {
+      clearInterval(timer)
+    }
+  }, [])
 
   useEffect(() => {
     let active = true
@@ -169,7 +185,10 @@ export const Query = ({
       <h6 className="text-xxs sm:text-xs">
         Stream last update {lastEventUpdated}
       </h6>
-      <Link className="mt-4 text-xxs text-white/90 underline sm:text-xs" href="/history">
+      <Link
+        className="mt-4 text-xxs text-white/90 underline sm:text-xs"
+        href="/history"
+      >
         View 30-day history
       </Link>
       <Link href="https://github.com/struct78/pool-thermometer">

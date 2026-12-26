@@ -24,7 +24,9 @@ class FakeRepository implements TemperatureRepository {
     return this.rows
   }
 
-  async recordMeasurement(_measurement: TemperatureMeasurement): Promise<void> {}
+  async recordMeasurement(
+    _measurement: TemperatureMeasurement,
+  ): Promise<void> {}
 }
 
 test("loads history for provided day window", async () => {

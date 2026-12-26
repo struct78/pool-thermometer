@@ -13,7 +13,7 @@ import {
 
 type TemperatureHistoryPoint = {
   id: string
-  date: number
+  date: number | string
   temperature: number
 }
 
@@ -24,25 +24,53 @@ interface TemperatureHistoryChartProps {
 export const TemperatureHistoryChart = ({
   points,
 }: TemperatureHistoryChartProps) => {
-  const data = points.map((point) => ({
-    ...point,
-    label: format(new Date(point.date), "MMM d"),
-  }))
+  const toEpochMs = (value: number | string): number | null => {
+    const parsed = Number(value)
+    return Number.isFinite(parsed) ? parsed : null
+  }
+
+  const data = points
+    .map((point) => {
+      const epochMs = toEpochMs(point.date)
+
+      if (epochMs === null) {
+        return null
+      }
+
+      return {
+        ...point,
+        date: epochMs,
+        label: format(new Date(epochMs), "MMM d"),
+      }
+    })
+    .filter(
+      (
+        point,
+      ): point is {
+        id: string
+        date: number
+        temperature: number
+        label: string
+      } => point !== null,
+    )
 
   if (data.length === 0) {
     return (
-      <div className="rounded-xl border border-slate-700 bg-slate-900 p-6 text-slate-200">
+      <div className="border-slate-700 bg-slate-900 text-slate-200 rounded-xl border p-6">
         No temperature data for the last 30 days yet.
       </div>
     )
   }
 
   return (
-    <div className="rounded-xl border border-slate-700 bg-slate-900 p-4 shadow-xl">
-      <div className="mb-3 text-sm text-slate-300">Last 30 days</div>
+    <div className="border-slate-700 bg-slate-900 rounded-xl border p-4 shadow-xl">
+      <div className="text-slate-300 mb-3 text-sm">Last 30 days</div>
       <div className="h-72 w-full">
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={data} margin={{ left: 8, right: 12, top: 8, bottom: 8 }}>
+          <LineChart
+            data={data}
+            margin={{ left: 8, right: 12, top: 8, bottom: 8 }}
+          >
             <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
             <XAxis
               dataKey="label"

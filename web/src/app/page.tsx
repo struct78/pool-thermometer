@@ -19,9 +19,5 @@ const getTemperature = async () => {
 
 export default async function Page() {
   const { date, temperature } = await getTemperature()
-  return (
-    <>
-      <Query temperature={temperature} date={date} />
-    </>
-  )
+  return <Query temperature={temperature} date={date} />
 }
