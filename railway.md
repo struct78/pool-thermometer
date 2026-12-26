@@ -1,18 +1,19 @@
 # Railway Monorepo Setup
 
-Railway does not infer multiple deployable services from folder names alone.
-Create two Railway services from this repository and set each service Root Directory:
+This repository now uses Railway Infrastructure as Code (IaC) in `.railway/railway.ts`.
 
-1. API service root directory: `infrastructure`
-2. Web app service root directory: `app`
+The root directories are declared in IaC:
 
-Each folder contains its own `railway.json` with build/start commands.
+1. API service: `rootDirectory: "infrastructure"`
+2. Web app service: `rootDirectory: "app"`
+
+This is the replacement for deprecated Config as Code (`railway.json` / `railway.toml`).
 
 ## Required variables
 
 ### API service (`infrastructure`)
 
-- `DATABASE_URL`
+- `DATABASE_URL` (wired from Railway Postgres in IaC)
 - `WRITE_API_KEY`
 - `CORS_ORIGIN` (optional)
 - `PORT` (Railway sets this automatically)
@@ -22,6 +23,16 @@ Each folder contains its own `railway.json` with build/start commands.
 - `NEXT_PUBLIC_API_BASE_URL` (e.g. `https://your-api-service.up.railway.app`)
 - `NEXT_PUBLIC_API_WS_URL` (optional; defaults to `${NEXT_PUBLIC_API_BASE_URL}` with `/ws` and ws protocol)
 - `PORT` (Railway sets this automatically)
+
+## Migration / cutover steps
+
+1. `railway login`
+2. `railway link`
+3. `railway config plan`
+4. If Railway reports Config as Code ownership, run `railway config migrate cutover`
+5. `railway config plan`
+6. `railway config apply`
+7. After cutover is complete, remove old per-service `railway.json` files
 
 ## Domain wiring
 

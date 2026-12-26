@@ -28,6 +28,9 @@ The platform now runs on Railway:
 - Railway Postgres for temperature history
 - API key protected write endpoint for Arduino data
 
+This repository now uses Railway Infrastructure as Code in `.railway/railway.ts`.
+See `railway.md` for monorepo setup and cutover steps from deprecated `railway.json`.
+
 ### Deploy API service
 
 Install dependencies:

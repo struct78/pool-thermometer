@@ -27,7 +27,7 @@ export class WebSocketTemperatureGateway implements TemperatureUpdatePublisher {
   publishLatest(reading: TemperatureReading): void {
     const payload = JSON.stringify(reading);
 
-    this.webSocketServer.clients.forEach((client) => {
+    this.webSocketServer.clients.forEach((client: WebSocket) => {
       if (client.readyState === WebSocket.OPEN) {
         client.send(payload);
       }
