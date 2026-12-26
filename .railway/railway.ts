@@ -42,6 +42,10 @@ export default defineRailway(() => {
     replicas: {
       "asia-southeast1-eqsg3a": 1,
     },
+    env: {
+      NEXT_PUBLIC_API_BASE_URL: preserve(),
+      NEXT_PUBLIC_API_WS_URL: preserve(),
+    },
   })
 
   return project("pool-thermometer", {
