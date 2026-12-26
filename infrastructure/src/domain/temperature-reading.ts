@@ -1,11 +1,11 @@
-export type TemperatureReading = {
+export interface TemperatureReading {
   id: string;
   temperature: number;
   date: number;
-};
+}
 
-export type TemperatureMeasurement = {
+export interface TemperatureMeasurement {
   temperature: number;
   date: number;
   historyId: string;
-};
+}

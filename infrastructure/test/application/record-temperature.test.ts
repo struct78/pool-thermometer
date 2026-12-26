@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { UnauthorizedError, ValidationError } from "../../src/application/errors/application-errors";
 import type { TemperatureRepository } from "../../src/application/ports/temperature-repository";
+import type { TemperatureUpdatePublisher } from "../../src/application/ports/temperature-update-publisher";
 import { RecordTemperature } from "../../src/application/use-cases/record-temperature";
+import type { TemperatureReading } from "../../src/domain/temperature-reading";
 
 class FakeRepository implements TemperatureRepository {
   public lastRecorded:
@@ -28,12 +30,22 @@ class FakeRepository implements TemperatureRepository {
   }
 }
 
+class FakeUpdatePublisher implements TemperatureUpdatePublisher {
+  public latestPublished: TemperatureReading | undefined;
+
+  publishLatest(reading: TemperatureReading): void {
+    this.latestPublished = reading;
+  }
+}
+
 test("records a valid temperature with generated id and current time", async () => {
   const repository = new FakeRepository();
+  const publisher = new FakeUpdatePublisher();
   const useCase = new RecordTemperature(
     repository,
     { now: () => 1700000000000 },
     { nextId: () => "history-1" },
+    publisher,
     "expected-key",
   );
 
@@ -47,14 +59,22 @@ test("records a valid temperature with generated id and current time", async () 
     historyId: "history-1",
     temperature: 26.5,
   });
+
+  assert.deepEqual(publisher.latestPublished, {
+    id: "current",
+    date: 1700000000000,
+    temperature: 26.5,
+  });
 });
 
 test("rejects invalid api key", async () => {
   const repository = new FakeRepository();
+  const publisher = new FakeUpdatePublisher();
   const useCase = new RecordTemperature(
     repository,
     { now: () => 1700000000000 },
     { nextId: () => "history-1" },
+    publisher,
     "expected-key",
   );
 
@@ -69,10 +89,12 @@ test("rejects invalid api key", async () => {
 
 test("rejects invalid temperature", async () => {
   const repository = new FakeRepository();
+  const publisher = new FakeUpdatePublisher();
   const useCase = new RecordTemperature(
     repository,
     { now: () => 1700000000000 },
     { nextId: () => "history-1" },
+    publisher,
     "expected-key",
   );
 

@@ -4,9 +4,15 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { BiLogoGithub as GithubLogo } from "react-icons/bi";
 import { AnimatedNumber } from "../AnimatedNumber/AnimatedNumber";
-import { apiBaseUrl } from "~/lib/api";
+import { apiWebSocketUrl } from "~/lib/api";
 
 type QueryProps = {
+  date: number
+  temperature: number
+}
+
+type TemperatureStreamPayload = {
+  id: string
   date: number
   temperature: number
 }
@@ -52,52 +58,86 @@ export const Query = ({
   temperature: serverTemperature,
 }: QueryProps) => {
   const [date, setDate] = useState<number>(serverDate)
-  const [lastFetchTime, setLastFetchTime] = useState<number>(serverDate)
+  const [lastEventTime, setLastEventTime] = useState<number>(serverDate)
   const [temperature, setTemperature] = useState<number>(serverTemperature)
   const [feel, setFeel] = useState<keyof typeof styles>(getKeyFromTemperature(temperature))
-  
-  const abortControllerRef = useRef(new AbortController())
-  const delay = 5000
+
+  const socketRef = useRef<WebSocket | null>(null)
+  const reconnectTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
   const formattedTime = date ? new Date(date) : null
   const lastUpdatedDate = formattedTime ? `${formatDistance(formattedTime, new Date(), { includeSeconds: true })} ago` : "-"
-  const lastFetchedTime = lastFetchTime ? `${formatDistance(lastFetchTime, new Date(), { includeSeconds: true })} ago` : lastUpdatedDate
-
-  async function fetchTemperature(abortSignal: AbortSignal) {
-    try {
-      const res = await fetch(`${apiBaseUrl}/app/read`, {
-        cache: "no-cache",
-        signal: abortSignal,
-      })
-
-      if (!res.ok) {
-        throw new Error("Failed to fetch latest temperature")
-      }
-
-      const { date, temperature } = await res.json() as unknown as QueryProps
-      setDate(date)
-      setTemperature(temperature)
-      setLastFetchTime(new Date().getTime())
-    } catch (err) {
-      if (!abortSignal.aborted) {
-        console.error(err)
-      }
-    }
-  }
+  const lastEventUpdated = lastEventTime ? `${formatDistance(lastEventTime, new Date(), { includeSeconds: true })} ago` : lastUpdatedDate
 
   const handleChange = (value: number) => {
     setFeel(getKeyFromTemperature(value))
   }
 
   useEffect(() => {
-    const tick = () => {
-      void fetchTemperature(abortControllerRef.current.signal)
+    let active = true
+
+    const disconnectSocket = () => {
+      const currentSocket = socketRef.current
+
+      if (currentSocket) {
+        currentSocket.onclose = null
+        currentSocket.onerror = null
+        currentSocket.onmessage = null
+        currentSocket.close()
+        socketRef.current = null
+      }
     }
 
-    if (delay !== null) {
-      const id = setInterval(tick, delay)
-      return () => clearInterval(id)
+    const connect = () => {
+      if (!active) {
+        return
+      }
+
+      const socket = new WebSocket(apiWebSocketUrl)
+      socketRef.current = socket
+
+      socket.onmessage = (event) => {
+        try {
+          const payload = JSON.parse(event.data as string) as TemperatureStreamPayload
+
+          if (typeof payload.date === "number" && typeof payload.temperature === "number") {
+            setDate(payload.date)
+            setTemperature(payload.temperature)
+            setLastEventTime(new Date().getTime())
+          }
+        } catch (error) {
+          console.error(error)
+        }
+      }
+
+      socket.onerror = (error) => {
+        console.error(error)
+      }
+
+      socket.onclose = () => {
+        if (!active) {
+          return
+        }
+
+        reconnectTimeoutRef.current = setTimeout(() => {
+          connect()
+        }, 2000)
+      }
     }
-  }, [delay])
+
+    connect()
+
+    return () => {
+      active = false
+
+      if (reconnectTimeoutRef.current) {
+        clearTimeout(reconnectTimeoutRef.current)
+        reconnectTimeoutRef.current = null
+      }
+
+      disconnectSocket()
+    }
+  }, [])
 
   return (
     <main
@@ -115,7 +155,7 @@ export const Query = ({
         {emojis[feel]}
       </h5>
       <h6 className="text-xxs sm:text-xs">Pool temperature was measured {lastUpdatedDate}</h6>
-      <h6 className="text-xxs sm:text-xs">API last checked {lastFetchedTime}</h6>
+      <h6 className="text-xxs sm:text-xs">Stream last update {lastEventUpdated}</h6>
       <Link href="https://github.com/struct78/iot-pool-temperature-sensor">
         <GithubLogo className="w-4 h-4 mt-8 md:h-8 md:w-8" />
       </Link>

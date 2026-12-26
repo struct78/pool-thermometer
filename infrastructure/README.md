@@ -6,6 +6,7 @@ This folder now contains the backend API service that replaces the old AWS CDK s
 
 - `GET /app/read` returns the latest pool temperature entry.
 - `POST /arduino/write` stores a new reading and updates the `current` record.
+- `GET /ws` upgrades to a WebSocket stream for live temperature updates.
 - `GET /health` checks API + database connectivity.
 
 ## Environment variables
@@ -52,6 +53,6 @@ CREATE INDEX IF NOT EXISTS idx_temperature_history_date
 
 `railway.json` is configured to:
 
-- build with `npm run build`
-- start with `npm run start`
+- build with `pnpm run build`
+- start with `pnpm run start`
 - run health checks on `/health`

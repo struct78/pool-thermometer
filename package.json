@@ -1,12 +1,18 @@
 {
   "name": "iot-pool-temperature-sensor",
   "version": "1.0.0",
+  "private": true,
   "description": "",
-  "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "build": "pnpm -r --filter ./app --filter ./infrastructure run build",
+    "test": "pnpm -r --filter ./infrastructure run test"
   },
+  "workspaces": [
+    "app",
+    "infrastructure"
+  ],
   "keywords": [],
   "author": "",
-  "license": "ISC"
+  "license": "ISC",
+  "packageManager": "pnpm@10.15.0"
 }

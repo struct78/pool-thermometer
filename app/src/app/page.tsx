@@ -5,7 +5,7 @@ type TemperatureHistory = {
   date: number;
   id: string;
   temperature: number;
-}
+};
 
 const getTemperature = async () => {
   const res = await fetch(`${apiBaseUrl}/app/read`, { cache: "no-store" });
@@ -15,7 +15,7 @@ const getTemperature = async () => {
   }
 
   return res.json() as unknown as TemperatureHistory;
-}
+};
 
 export default async function Page() {
   const { date, temperature } = await getTemperature();

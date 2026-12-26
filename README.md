@@ -41,7 +41,10 @@ The service is configured by `infrastructure/railway.json` and exposes:
 
 - `GET /app/read`
 - `POST /arduino/write`
+- `GET /ws` (WebSocket upgrade)
 - `GET /health`
+
+For monorepo Railway setup (root directory per service), see `railway.md`.
 
 ### Provision database schema
 
@@ -75,6 +78,7 @@ Update:
 
 ```bash
 NEXT_PUBLIC_API_BASE_URL="https://your-railway-service.up.railway.app"
+NEXT_PUBLIC_API_WS_URL="wss://your-railway-service.up.railway.app/ws"
 ```
 
 To run:
