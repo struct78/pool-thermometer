@@ -17,18 +17,31 @@ export interface ConfigProvider {
 export class EnvironmentConfigProvider implements ConfigProvider {
   load(): AppConfig {
     return {
-      port: Number(process.env.PORT ?? 3001),
+      port: Number(this.getOptional("PORT", "3001")),
       databaseUrl: this.getRequired("DATABASE_URL"),
       writeApiKey: this.getRequired("WRITE_API_KEY"),
-      corsOrigin: process.env.CORS_ORIGIN ?? "*",
+      corsOrigin: this.getOptional("CORS_ORIGIN", "*"),
       isProduction: process.env.NODE_ENV === "production",
-      alexaSkillId: process.env.ALEXA_SKILL_ID ?? null,
-      alexaEndpointPath: process.env.ALEXA_ENDPOINT_PATH ?? "/alexa",
+      alexaSkillId: this.getOptional("ALEXA_SKILL_ID", null),
+      alexaEndpointPath: this.getOptional("ALEXA_ENDPOINT_PATH", "/alexa"),
       alexaVerifySignature:
-        (process.env.ALEXA_VERIFY_SIGNATURE ?? "true").toLowerCase() !==
+        this.getOptional("ALEXA_VERIFY_SIGNATURE", "true").toLowerCase() !==
         "false",
-      redisUrl: process.env.REDIS_URL ?? null,
+      redisUrl: this.getOptional("REDIS_URL", null),
     }
+  }
+
+  private getOptional<T extends string | null>(
+    key: string,
+    defaultValue: T,
+  ): string | T {
+    const value = process.env[key]
+
+    if (value === undefined) {
+      return defaultValue
+    }
+
+    return value
   }
 
   private getRequired(key: string): string {
