@@ -4,16 +4,16 @@
   "private": true,
   "description": "",
   "scripts": {
-    "build": "pnpm -r --filter ./app --filter ./infrastructure run build",
-    "test": "pnpm -r --filter ./infrastructure run test",
+    "build": "pnpm -r --filter ./web --filter ./api run build",
+    "test": "pnpm -r --filter ./api run test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "railway:plan": "railway config plan",
     "railway:apply": "railway config apply"
   },
   "workspaces": [
-    "app",
-    "infrastructure"
+    "web",
+    "api"
   ],
   "keywords": [],
   "author": "",

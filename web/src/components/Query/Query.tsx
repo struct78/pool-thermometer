@@ -65,7 +65,7 @@ export const Query = ({
   )
 
   const socketRef = useRef<WebSocket | null>(null)
-  const reconnectTimeoutRef = useRef<ReturnType | null>(null)
+  const reconnectTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const formattedTime = date ? new Date(date) : null
   const lastUpdatedDate = formattedTime

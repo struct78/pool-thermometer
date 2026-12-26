@@ -10,15 +10,15 @@ This project was inspired by my children, who kept asking to go outside to check
 
 #### Oh hell no
 
-![Cold](https://raw.githubusercontent.com/struct78/pool-thermometer/master/app/public/cold.png)
+![Cold](https://raw.githubusercontent.com/struct78/pool-thermometer/master/web/public/cold.png)
 
 #### You can go in, I'm just going to watch
 
-![Not bad](https://raw.githubusercontent.com/struct78/pool-thermometer/master/app/public/not-bad.png)
+![Not bad](https://raw.githubusercontent.com/struct78/pool-thermometer/master/web/public/not-bad.png)
 
 #### Woohoo! Let's go!
 
-![Perfect](https://raw.githubusercontent.com/struct78/pool-thermometer/master/app/public/perfect.png)
+![Perfect](https://raw.githubusercontent.com/struct78/pool-thermometer/master/web/public/perfect.png)
 
 ## How to install
 
@@ -41,11 +41,11 @@ See `railway.md` for monorepo setup and cutover steps from deprecated `railway.j
 Install dependencies:
 
 ```bash
-cd infrastructure
+cd api
 pnpm install
 ```
 
-The service is configured by `infrastructure/railway.json` and exposes:
+The service is configured by `.railway/railway.ts` and exposes:
 
 - `GET /app/read`
 - `POST /arduino/write`
@@ -57,7 +57,7 @@ For monorepo Railway setup (root directory per service), see `railway.md`.
 
 ### Provision database schema
 
-Run the SQL in `infrastructure/sql/init.sql` on your Railway Postgres instance.
+Run the SQL in `api/sql/init.sql` on your Railway Postgres instance.
 
 ### Required Railway variables
 
@@ -73,14 +73,14 @@ The web app is a simple Next.js site that pulls the latest temperature from the 
 To install dependencies:
 
 ```bash
-cd app
+cd web
 pnpm install
 ```
 
 Set up environment variables:
 
 ```bash
-cd app
+cd web
 cp .env.example .env
 ```
 

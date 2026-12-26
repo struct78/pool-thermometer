@@ -4,14 +4,14 @@ This repository now uses Railway Infrastructure as Code (IaC) in `.railway/railw
 
 The services use monorepo-root builds in IaC so Railway can see the root `pnpm-lock.yaml`:
 
-1. API service: `rootDirectory: "."` with `pnpm --filter ./infrastructure ...`
-2. Web app service: `rootDirectory: "."` with `pnpm --filter ./app ...`
+1. API service: `rootDirectory: "."` with `pnpm --filter ./api ...`
+2. Web app service: `rootDirectory: "."` with `pnpm --filter ./web ...`
 
 This is the replacement for deprecated Config as Code (`railway.json` / `railway.toml`).
 
 ## Required variables
 
-### API service (`infrastructure`)
+### API service (`api`)
 
 - `DATABASE_URL` (wired from Railway Postgres in IaC)
 - `REDIS_URL` (wired from Railway Redis in IaC)
@@ -22,7 +22,7 @@ This is the replacement for deprecated Config as Code (`railway.json` / `railway
 - `ALEXA_VERIFY_SIGNATURE` (default `true`)
 - `PORT` (Railway sets this automatically)
 
-### App service (`app`)
+### App service (`web`)
 
 - `NEXT_PUBLIC_API_BASE_URL` (e.g. `https://your-api-service.up.railway.app`)
 - `NEXT_PUBLIC_API_WS_URL` (optional; defaults to `${NEXT_PUBLIC_API_BASE_URL}` with `/ws` and ws protocol)

@@ -1,15 +1,15 @@
 .DS_Store
 node_modules
 
-# app
-app/.cache/
-app/.env
-app/.env.local
-app/.env.production
+# web
+web/.cache/
+web/.env
+web/.env.local
+web/.env.production
 
-# infrastructure
-infrastructure/.env
-infrastructure/dist
+# api
+api/.env
+api/dist
 
 # arduino
 arduino/pool-thermometer/credentials.h

@@ -6,7 +6,7 @@ export class RedisTemperatureCache implements TemperatureCache {
   private readonly cacheKey = "pool:temperature:latest"
   private isConnected = false
 
-  constructor(private readonly client: RedisClientType) {}
+  constructor(private readonly client: ReturnType<typeof createClient>) {}
 
   static create(redisUrl: string): RedisTemperatureCache {
     const client = createClient({ url: redisUrl })

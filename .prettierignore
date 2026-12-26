@@ -1,7 +1,7 @@
 node_modules
 dist
 .next
-app/build
+web/build
 coverage
 .cdk.staging
 cdk.out

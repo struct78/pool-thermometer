@@ -17,8 +17,8 @@ export default defineRailway(() => {
       rootDirectory: ".",
       branch: "feat/railway-migration",
     }),
-    build: "pnpm --filter ./infrastructure run build",
-    start: "pnpm --filter ./infrastructure run start",
+    build: "pnpm --filter ./api run build",
+    start: "pnpm --filter ./api run start",
     healthcheck: "/health",
     replicas: {
       "asia-southeast1-eqsg3a": 1,
@@ -37,8 +37,8 @@ export default defineRailway(() => {
       rootDirectory: ".",
       branch: "feat/railway-migration",
     }),
-    build: "pnpm --filter ./app run build",
-    start: "pnpm --filter ./app run start -- -H 0.0.0.0 -p $PORT",
+    build: "pnpm --filter ./web run build",
+    start: "pnpm --filter ./web run start -- -H 0.0.0.0 -p $PORT",
     replicas: {
       "asia-southeast1-eqsg3a": 1,
     },
