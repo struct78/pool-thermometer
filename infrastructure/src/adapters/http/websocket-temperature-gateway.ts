@@ -18,7 +18,7 @@ export class WebSocketTemperatureGateway implements TemperatureUpdatePublisher {
         return;
       }
 
-      this.webSocketServer.handleUpgrade(request, socket, head, (client) => {
+      this.webSocketServer.handleUpgrade(request, socket, head, (client: WebSocket) => {
         this.webSocketServer.emit("connection", client, request);
       });
     });
