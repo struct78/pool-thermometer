@@ -32,8 +32,8 @@ export class HttpApiApp {
       }),
     )
 
-    app.use(express.json())
     this.dependencies.alexaSkillRouter.register(app)
+    app.use(express.json())
 
     app.get("/health", async (_req, res) => {
       try {
