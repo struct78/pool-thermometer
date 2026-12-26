@@ -102,8 +102,13 @@ void publishMessage() {
   sensors.requestTemperatures();
   
   String postData = "{\"temperature\": " + String(sensors.getTempCByIndex(0)) + "}";
+  int contentLength = postData.length();
 
   Serial.println(postData);
+
+  if (client.connected()) {
+    client.stop();
+  }
 
   if (client.connectSSL(API_GATEWAY_ENDPOINT, API_GATEWAY_PORT)) {
     client.print(F("POST "));
@@ -117,10 +122,21 @@ void publishMessage() {
     client.println(API_KEY);
     client.println(F("Connection: close"));
     client.print(F("Content-Length: "));
-    client.println(postData.length());
+    client.println(contentLength);
     client.println();
-    client.println(postData);
-    client.println();
+    client.print(postData);
+
+    unsigned long startedAt = millis();
+    while (!client.available() && client.connected() && millis() - startedAt < 10000) {
+      delay(50);
+    }
+
+    while (client.available()) {
+      char c = client.read();
+      Serial.write(c);
+    }
+
+    client.stop();
   } else {
     Serial.println(F("Could not send data"));
   }
