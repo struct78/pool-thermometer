@@ -10,6 +10,12 @@ This folder now contains the backend API service that replaces the old AWS CDK s
 - `POST /alexa` handles Alexa skill requests.
 - `GET /health` checks API + database connectivity.
 
+Latest temperature reads use a write-through cache strategy:
+
+- writes persist to Postgres and update cache
+- reads prefer cache and only hit Postgres on cache miss
+- websocket clients are primed from cache
+
 ## Environment variables
 
 Copy `.env.example` to `.env` for local development:
@@ -21,6 +27,7 @@ cp .env.example .env
 Required values:
 
 - `DATABASE_URL`: Railway Postgres connection string.
+- `REDIS_URL`: Railway Redis connection string.
 - `WRITE_API_KEY`: Shared secret used by the Arduino via `x-api-key`.
 
 Optional values:

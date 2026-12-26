@@ -7,6 +7,7 @@ export interface AppConfig {
   alexaSkillId: string | null
   alexaEndpointPath: string
   alexaVerifySignature: boolean
+  redisUrl: string | null
 }
 
 export interface ConfigProvider {
@@ -24,7 +25,9 @@ export class EnvironmentConfigProvider implements ConfigProvider {
       alexaSkillId: process.env.ALEXA_SKILL_ID ?? null,
       alexaEndpointPath: process.env.ALEXA_ENDPOINT_PATH ?? "/alexa",
       alexaVerifySignature:
-        (process.env.ALEXA_VERIFY_SIGNATURE ?? "true").toLowerCase() !== "false",
+        (process.env.ALEXA_VERIFY_SIGNATURE ?? "true").toLowerCase() !==
+        "false",
+      redisUrl: process.env.REDIS_URL ?? null,
     }
   }
 

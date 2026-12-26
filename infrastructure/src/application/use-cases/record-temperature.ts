@@ -3,6 +3,7 @@ import {
   ValidationError,
 } from "../errors/application-errors"
 import type { IdGeneratorPort } from "../ports/id-generator-port"
+import type { TemperatureCache } from "../ports/temperature-cache"
 import type { TemperatureRepository } from "../ports/temperature-repository"
 import type { TemperatureUpdatePublisher } from "../ports/temperature-update-publisher"
 import type { TimePort } from "../ports/time-port"
@@ -15,6 +16,7 @@ export interface RecordTemperatureCommand {
 export class RecordTemperature {
   constructor(
     private readonly repository: TemperatureRepository,
+    private readonly cache: TemperatureCache,
     private readonly timePort: TimePort,
     private readonly idGenerator: IdGeneratorPort,
     private readonly updatePublisher: TemperatureUpdatePublisher,
@@ -40,10 +42,13 @@ export class RecordTemperature {
       historyId: this.idGenerator.nextId(),
     })
 
-    this.updatePublisher.publishLatest({
+    const latest = {
       id: "current",
       temperature: parsedTemperature,
       date: now,
-    })
+    }
+
+    await this.cache.setLatest(latest)
+    this.updatePublisher.publishLatest(latest)
   }
 }

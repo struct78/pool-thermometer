@@ -30,6 +30,7 @@ The platform now runs on Railway:
 
 - Railway service for the API
 - Railway Postgres for temperature history
+- Railway Redis for write-through caching
 - API key protected write endpoint for Arduino data
 
 This repository now uses Railway Infrastructure as Code in `.railway/railway.ts`.

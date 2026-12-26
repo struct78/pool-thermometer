@@ -4,11 +4,13 @@ import {
   postgres,
   preserve,
   project,
+  redis,
   service,
 } from "railway/iac"
 
 export default defineRailway(() => {
   const database = postgres("postgres")
+  const cache = redis("redis")
 
   const api = service("temperature-api", {
     source: github("struct78/pool-thermometer", {
@@ -20,6 +22,7 @@ export default defineRailway(() => {
     replicas: 1,
     env: {
       DATABASE_URL: database.env.DATABASE_URL,
+      REDIS_URL: cache.env.REDIS_URL,
       ALEXA_SKILL_ID: preserve(),
       ALEXA_ENDPOINT_PATH: "/alexa",
       ALEXA_VERIFY_SIGNATURE: "true",
@@ -35,6 +38,6 @@ export default defineRailway(() => {
   })
 
   return project("pool-thermometer", {
-    resources: [database, api, web],
+    resources: [database, cache, api, web],
   })
 })

@@ -14,6 +14,7 @@ This is the replacement for deprecated Config as Code (`railway.json` / `railway
 ### API service (`infrastructure`)
 
 - `DATABASE_URL` (wired from Railway Postgres in IaC)
+- `REDIS_URL` (wired from Railway Redis in IaC)
 - `WRITE_API_KEY`
 - `CORS_ORIGIN` (optional)
 - `ALEXA_SKILL_ID` (set in Railway and preserve in IaC)
@@ -51,12 +52,12 @@ After deploy, set your custom domains and update:
 2. Set an HTTPS domain for `temperature-api` (Railway domain or custom domain).
 3. Configure skill endpoint in Alexa Developer Console to:
 
-	- `https://<temperature-api-domain>/alexa`
+   - `https://<temperature-api-domain>/alexa`
 
 4. In Railway variables for `temperature-api`, set:
 
-	- `ALEXA_SKILL_ID`
-	- `ALEXA_ENDPOINT_PATH` (if not `/alexa`)
-	- `ALEXA_VERIFY_SIGNATURE=true`
+   - `ALEXA_SKILL_ID`
+   - `ALEXA_ENDPOINT_PATH` (if not `/alexa`)
+   - `ALEXA_VERIFY_SIGNATURE=true`
 
 5. Ensure your API code validates Alexa request signature and timestamp before processing requests.

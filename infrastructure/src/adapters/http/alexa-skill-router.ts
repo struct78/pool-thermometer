@@ -104,7 +104,9 @@ class CancelAndStopIntentHandler implements RequestHandler {
     }
 
     const intentName = getIntentName(handlerInput.requestEnvelope)
-    return intentName === "AMAZON.CancelIntent" || intentName === "AMAZON.StopIntent"
+    return (
+      intentName === "AMAZON.CancelIntent" || intentName === "AMAZON.StopIntent"
+    )
   }
 
   handle(handlerInput: HandlerInput) {
@@ -122,7 +124,9 @@ class FallbackIntentHandler implements RequestHandler {
 
   handle(handlerInput: HandlerInput) {
     return handlerInput.responseBuilder
-      .speak("I can help with pool temperature. Try asking, what's the pool temperature?")
+      .speak(
+        "I can help with pool temperature. Try asking, what's the pool temperature?",
+      )
       .reprompt("Try saying, what's the pool temperature?")
       .getResponse()
   }
@@ -130,7 +134,9 @@ class FallbackIntentHandler implements RequestHandler {
 
 class SessionEndedRequestHandler implements RequestHandler {
   canHandle(handlerInput: HandlerInput): boolean {
-    return getRequestType(handlerInput.requestEnvelope) === "SessionEndedRequest"
+    return (
+      getRequestType(handlerInput.requestEnvelope) === "SessionEndedRequest"
+    )
   }
 
   handle(handlerInput: HandlerInput) {
@@ -164,7 +170,9 @@ export class AlexaSkillRouter {
     const skillBuilder = SkillBuilders.custom()
       .addRequestHandlers(
         new LaunchRequestHandler(this.dependencies.getLatestTemperature),
-        new GetPoolTemperatureIntentHandler(this.dependencies.getLatestTemperature),
+        new GetPoolTemperatureIntentHandler(
+          this.dependencies.getLatestTemperature,
+        ),
         new HelpIntentHandler(),
         new CancelAndStopIntentHandler(),
         new FallbackIntentHandler(),

@@ -1,5 +1,7 @@
 import { createServer } from "http"
 import { Pool } from "pg"
+import { InMemoryTemperatureCache } from "./adapters/cache/in-memory-temperature-cache"
+import { RedisTemperatureCache } from "./adapters/cache/redis-temperature-cache"
 import { PostgresTemperatureRepository } from "./adapters/db/postgres-temperature-repository"
 import { AlexaSkillRouter } from "./adapters/http/alexa-skill-router"
 import { HttpApiApp } from "./adapters/http/create-app"
@@ -19,8 +21,11 @@ const pool = new Pool({
 })
 
 const repository = new PostgresTemperatureRepository(pool)
-const webSocketGateway = new WebSocketTemperatureGateway("/ws")
-const getLatestTemperature = new GetLatestTemperature(repository)
+const cache = config.redisUrl
+  ? RedisTemperatureCache.create(config.redisUrl)
+  : new InMemoryTemperatureCache()
+const webSocketGateway = new WebSocketTemperatureGateway(cache, "/ws")
+const getLatestTemperature = new GetLatestTemperature(repository, cache)
 const alexaSkillRouter = new AlexaSkillRouter({
   getLatestTemperature,
   endpointPath: config.alexaEndpointPath,
@@ -34,6 +39,7 @@ const app = new HttpApiApp({
   getLatestTemperature,
   recordTemperature: new RecordTemperature(
     repository,
+    cache,
     new SystemTime(),
     new CryptoIdGenerator(),
     webSocketGateway,
