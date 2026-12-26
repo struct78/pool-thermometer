@@ -17,3 +17,6 @@ railway config apply
 
 - Root directories are set in IaC via `github(..., { rootDirectory: "..." })`.
 - `railway.json` files are deprecated and should be removed only after cutover.
+- Alexa endpoint should target the API service domain (for example `/alexa`), not the web app service.
+- Configure `ALEXA_SKILL_ID` in Railway variables before enabling production traffic.
+- IaC uses `npm run build` / `npm run start` for Railway runtime compatibility, while local development can still use `pnpm`.

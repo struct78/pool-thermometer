@@ -7,6 +7,7 @@ This folder now contains the backend API service that replaces the old AWS CDK s
 - `GET /app/read` returns the latest pool temperature entry.
 - `POST /arduino/write` stores a new reading and updates the `current` record.
 - `GET /ws` upgrades to a WebSocket stream for live temperature updates.
+- `POST /alexa` handles Alexa skill requests.
 - `GET /health` checks API + database connectivity.
 
 ## Environment variables
@@ -26,6 +27,9 @@ Optional values:
 
 - `PORT`: Defaults to `3001`.
 - `CORS_ORIGIN`: Defaults to `*`.
+- `ALEXA_SKILL_ID`: Enables Alexa skill-id validation when set.
+- `ALEXA_ENDPOINT_PATH`: Defaults to `/alexa`.
+- `ALEXA_VERIFY_SIGNATURE`: Defaults to `true` and should remain enabled in production.
 
 ## Local development
 

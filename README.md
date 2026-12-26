@@ -49,6 +49,7 @@ The service is configured by `infrastructure/railway.json` and exposes:
 - `GET /app/read`
 - `POST /arduino/write`
 - `GET /ws` (WebSocket upgrade)
+- `POST /alexa` (Alexa skill webhook)
 - `GET /health`
 
 For monorepo Railway setup (root directory per service), see `railway.md`.

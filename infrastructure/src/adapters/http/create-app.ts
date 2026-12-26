@@ -8,11 +8,13 @@ import {
 import { GetLatestTemperature } from "../../application/use-cases/get-latest-temperature"
 import { HealthCheck } from "../../application/use-cases/health-check"
 import { RecordTemperature } from "../../application/use-cases/record-temperature"
+import { AlexaSkillRouter } from "./alexa-skill-router"
 
 export interface HttpApiDependencies {
   healthCheck: HealthCheck
   getLatestTemperature: GetLatestTemperature
   recordTemperature: RecordTemperature
+  alexaSkillRouter: AlexaSkillRouter
   corsOrigin: string
 }
 
@@ -29,6 +31,7 @@ export class HttpApiApp {
     )
 
     app.use(express.json())
+    this.dependencies.alexaSkillRouter.register(app)
 
     app.get("/health", async (_req, res) => {
       try {

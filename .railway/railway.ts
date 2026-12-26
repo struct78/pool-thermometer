@@ -1,4 +1,11 @@
-import { defineRailway, github, postgres, project, service } from "railway/iac"
+import {
+  defineRailway,
+  github,
+  postgres,
+  preserve,
+  project,
+  service,
+} from "railway/iac"
 
 export default defineRailway(() => {
   const database = postgres("postgres")
@@ -7,11 +14,15 @@ export default defineRailway(() => {
     source: github("struct78/pool-thermometer", {
       rootDirectory: "infrastructure",
     }),
-    build: "pnpm run build",
-    start: "pnpm run start",
+    build: "npm run build",
+    start: "npm run start",
     healthcheck: "/health",
+    replicas: 1,
     env: {
       DATABASE_URL: database.env.DATABASE_URL,
+      ALEXA_SKILL_ID: preserve(),
+      ALEXA_ENDPOINT_PATH: "/alexa",
+      ALEXA_VERIFY_SIGNATURE: "true",
     },
   })
 
@@ -19,8 +30,8 @@ export default defineRailway(() => {
     source: github("struct78/pool-thermometer", {
       rootDirectory: "app",
     }),
-    build: "pnpm run build",
-    start: "pnpm run start -- -H 0.0.0.0 -p $PORT",
+    build: "npm run build",
+    start: "npm run start -- -H 0.0.0.0 -p $PORT",
   })
 
   return project("pool-thermometer", {

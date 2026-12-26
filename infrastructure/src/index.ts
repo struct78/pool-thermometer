@@ -1,6 +1,7 @@
 import { createServer } from "http"
 import { Pool } from "pg"
 import { PostgresTemperatureRepository } from "./adapters/db/postgres-temperature-repository"
+import { AlexaSkillRouter } from "./adapters/http/alexa-skill-router"
 import { HttpApiApp } from "./adapters/http/create-app"
 import { WebSocketTemperatureGateway } from "./adapters/http/websocket-temperature-gateway"
 import { GetLatestTemperature } from "./application/use-cases/get-latest-temperature"
@@ -19,11 +20,18 @@ const pool = new Pool({
 
 const repository = new PostgresTemperatureRepository(pool)
 const webSocketGateway = new WebSocketTemperatureGateway("/ws")
+const getLatestTemperature = new GetLatestTemperature(repository)
+const alexaSkillRouter = new AlexaSkillRouter({
+  getLatestTemperature,
+  endpointPath: config.alexaEndpointPath,
+  skillId: config.alexaSkillId,
+  verifySignature: config.alexaVerifySignature,
+})
 
 const app = new HttpApiApp({
   corsOrigin: config.corsOrigin,
   healthCheck: new HealthCheck(repository),
-  getLatestTemperature: new GetLatestTemperature(repository),
+  getLatestTemperature,
   recordTemperature: new RecordTemperature(
     repository,
     new SystemTime(),
@@ -31,6 +39,7 @@ const app = new HttpApiApp({
     webSocketGateway,
     config.writeApiKey,
   ),
+  alexaSkillRouter,
 }).create()
 
 const httpServer = createServer(app)

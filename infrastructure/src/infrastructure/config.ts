@@ -4,6 +4,9 @@ export interface AppConfig {
   writeApiKey: string
   corsOrigin: string
   isProduction: boolean
+  alexaSkillId: string | null
+  alexaEndpointPath: string
+  alexaVerifySignature: boolean
 }
 
 export interface ConfigProvider {
@@ -18,6 +21,10 @@ export class EnvironmentConfigProvider implements ConfigProvider {
       writeApiKey: this.getRequired("WRITE_API_KEY"),
       corsOrigin: process.env.CORS_ORIGIN ?? "*",
       isProduction: process.env.NODE_ENV === "production",
+      alexaSkillId: process.env.ALEXA_SKILL_ID ?? null,
+      alexaEndpointPath: process.env.ALEXA_ENDPOINT_PATH ?? "/alexa",
+      alexaVerifySignature:
+        (process.env.ALEXA_VERIFY_SIGNATURE ?? "true").toLowerCase() !== "false",
     }
   }
 
