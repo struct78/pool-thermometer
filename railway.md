@@ -46,6 +46,23 @@ After deploy, set your custom domains and update:
 - `NEXT_PUBLIC_API_WS_URL` if websocket domain/path differs
 - Arduino credentials `API_GATEWAY_ENDPOINT` to API host and path `/arduino/write`
 
+For this project, the web service (`temperature-web`) is configured with:
+
+- `canwegointhepool.com`
+- `www.canwegointhepool.com`
+
+### Route 53 cutover from AWS hosting
+
+1. Run `railway config apply` so Railway creates domain verification targets.
+2. In Railway, open the `temperature-web` service domains and copy the required DNS records.
+3. In Route 53 hosted zone for `canwegointhepool.com`, update records:
+
+   - Apex `A`/`ALIAS` for `canwegointhepool.com` to the Railway target shown.
+   - `CNAME` for `www` to the Railway target shown.
+
+4. Remove old records that point to previous AWS hosting only after Railway cert/domain status is healthy.
+5. Keep DNS TTL low (for example 60s) during migration, then raise it after cutover stabilizes.
+
 ## Alexa setup
 
 1. Keep the Alexa webhook on the API service, not the Next.js web service.
