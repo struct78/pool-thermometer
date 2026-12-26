@@ -7,31 +7,41 @@
 #define MIN_RSSI -80
 #define MAX_RSSI -50
 #define NUM_BARS 7
-#define INTERVAL 60000
 
 OneWire oneWire(2); 
 DallasTemperature sensors(&oneWire);
 WiFiSSLClient client;
 
-unsigned long lastMillis = 0;
+unsigned long lastMeasurement = 0;
+unsigned long rebootInterval = 43200000; // 12 hours
+unsigned long measureInterval = 60000; // 1 minute
 
-// This code reboots the Arduino if we're having trouble connecting to the Wi-Fi
-void(* resetFunc) (void) = 0;
+// This code reboots the Arduino
+void(* reboot) (void) = 0;
 
-void setup()
-{
+void setup() {
   Serial.begin(9600);
   sensors.begin();
   connectWiFi();
 }
 
 void loop() {
-  if (WiFi.status() != WL_CONNECTED) {
-    connectWiFi();
+  // We reboot every 12 hours to avoid running out of memory
+  if (millis() > rebootInterval) {
+    Serial.println(F("12 hours passed, rebooting..."));
+    reboot();
   }
 
-  if (millis() - lastMillis > INTERVAL || lastMillis == 0) {
-    lastMillis = millis();
+  if (WiFi.status() != WL_CONNECTED && millis() - lastMeasurement > measureInterval) {
+    Serial.println(F("Disconnecting wifi and connecting again"));
+    WiFi.disconnect();
+    connectWiFi();
+    lastMeasurement = millis();
+  }
+
+  if (millis() - lastMeasurement > measureInterval || lastMeasurement == 0) {
+    Serial.println(F("Publishing message"));
+    lastMeasurement = millis();
     publishMessage();      
   }
 
@@ -46,26 +56,26 @@ void loop() {
 }
 
 void connectWiFi() {
-  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
-
   Serial.print(F("Connecting to "));
   Serial.print(WIFI_SSID);
-  Serial.println("");
+  Serial.println(F(""));
 
-  Serial.print("Signal strength: ");
+  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+
+  Serial.print(F("Signal strength: "));
   Serial.println(rssiBars());
 
   int connectionAttempts = 0;
 
   while (WiFi.status() != WL_CONNECTED) {
-    delay(6000);
-    Serial.print('.');
+    delay(1000);
+    Serial.print(F("."));
     connectionAttempts++;
 
     if (connectionAttempts > 10) {
-      Serial.println("Rebooting...");
-      Serial.println("");
-      resetFunc();
+      Serial.println(F("Rebooting..."));
+      Serial.println(F(""));
+      reboot();
     }
   }
 
@@ -96,23 +106,23 @@ void publishMessage() {
   Serial.println(postData);
 
   if (client.connectSSL(API_GATEWAY_ENDPOINT, API_GATEWAY_PORT)) {
-    client.print("POST ");
+    client.print(F("POST "));
     client.print(API_GATEWAY_PATH);
     client.println(" HTTP/1.1");
-    client.print("Host: ");
+    client.print(F("Host: "));
     client.println(API_GATEWAY_ENDPOINT);
-    client.println("User-Agent: Pool/1.0");
-    client.println("Content-Type: application/json");
-    client.print("x-api-key: ");
+    client.println(F("User-Agent: Pool/1.0"));
+    client.println(F("Content-Type: application/json"));
+    client.print(F("x-api-key: "));
     client.println(API_KEY);
-    client.println("Connection: close");
-    client.print("Content-Length: ");
+    client.println(F("Connection: close"));
+    client.print(F("Content-Length: "));
     client.println(postData.length());
     client.println();
     client.println(postData);
     client.println();
   } else {
-    Serial.println("Could not send data");
+    Serial.println(F("Could not send data"));
   }
 }
 

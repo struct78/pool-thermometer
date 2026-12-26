@@ -3,8 +3,8 @@ import { formatDistance } from "date-fns";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { BiLogoGithub as GithubLogo } from "react-icons/bi";
-import config from "../../../../config.json";
 import { AnimatedNumber } from "../AnimatedNumber/AnimatedNumber";
+import { apiBaseUrl } from "~/lib/api";
 
 type QueryProps = {
   date: number
@@ -64,10 +64,15 @@ export const Query = ({
 
   async function fetchTemperature(abortSignal: AbortSignal) {
     try {
-      const res = await fetch(`https://api.${config.domainName}/app/read`, {
+      const res = await fetch(`${apiBaseUrl}/app/read`, {
         cache: "no-cache",
         signal: abortSignal,
       })
+
+      if (!res.ok) {
+        throw new Error("Failed to fetch latest temperature")
+      }
+
       const { date, temperature } = await res.json() as unknown as QueryProps
       setDate(date)
       setTemperature(temperature)

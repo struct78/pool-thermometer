@@ -1,14 +1,57 @@
-# Welcome to your CDK TypeScript project
+# Railway API Service
 
-This is a blank project for CDK development with TypeScript.
+This folder now contains the backend API service that replaces the old AWS CDK stack.
 
-The `cdk.json` file tells the CDK Toolkit how to execute your app.
+## What this service does
 
-## Useful commands
+- `GET /app/read` returns the latest pool temperature entry.
+- `POST /arduino/write` stores a new reading and updates the `current` record.
+- `GET /health` checks API + database connectivity.
 
-* `npm run build`   compile typescript to js
-* `npm run watch`   watch for changes and compile
-* `npm run test`    perform the jest unit tests
-* `cdk deploy`      deploy this stack to your default AWS account/region
-* `cdk diff`        compare deployed stack with current state
-* `cdk synth`       emits the synthesized CloudFormation template
+## Environment variables
+
+Copy `.env.example` to `.env` for local development:
+
+```bash
+cp .env.example .env
+```
+
+Required values:
+
+- `DATABASE_URL`: Railway Postgres connection string.
+- `WRITE_API_KEY`: Shared secret used by the Arduino via `x-api-key`.
+
+Optional values:
+
+- `PORT`: Defaults to `3001`.
+- `CORS_ORIGIN`: Defaults to `*`.
+
+## Local development
+
+```bash
+pnpm install
+pnpm dev
+```
+
+## Database setup
+
+Run the SQL in `sql/init.sql` against your Railway Postgres instance:
+
+```sql
+CREATE TABLE IF NOT EXISTS temperature_history (
+	id TEXT PRIMARY KEY,
+	temperature DOUBLE PRECISION NOT NULL,
+	date BIGINT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_temperature_history_date
+	ON temperature_history (date DESC);
+```
+
+## Railway deployment
+
+`railway.json` is configured to:
+
+- build with `npm run build`
+- start with `npm run start`
+- run health checks on `/health`

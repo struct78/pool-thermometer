@@ -19,65 +19,74 @@ This project was inspired by my children, who kept asking to go outside to check
 
 
 ## How to install
-The first step is to clone this repository, and update `config.json` with the domain name you want to use.
+Clone this repository.
 
-## Infrastructure
-The platform is built on AWS, which collects temperature readings in a database and serves the web app. The CDK project includes:
+## Infrastructure (Railway)
+The platform now runs on Railway:
 
-- Route 53
-- API Gateway w/ Lambda integrations (including API key for the write endpoint)
-- DynamoDB
+- Railway service for the API
+- Railway Postgres for temperature history
+- API key protected write endpoint for Arduino data
 
-The web app is deployed using Vercel.
+### Deploy API service
 
-### Estimated Cost
-The deployed AWS infrastructure, depending on your region(s) and usage, will cost about $1-2 per month.
+Install dependencies:
 
-### How to deploy & destroy
-
-To install dependencies:
 ```bash
 cd infrastructure
-npm i
+pnpm install
 ```
 
-To deploy, first we need to build the app:
-```bash
-cd app
-npm run build
-cd ../infrastructure
-```
+The service is configured by `infrastructure/railway.json` and exposes:
 
-Then run the deploy command:
-```bash
-npm run deploy
-```
+- `GET /app/read`
+- `POST /arduino/write`
+- `GET /health`
 
-To destroy:
-```bash
-npm run destroy
-```
+### Provision database schema
+
+Run the SQL in `infrastructure/sql/init.sql` on your Railway Postgres instance.
+
+### Required Railway variables
+
+- `DATABASE_URL`
+- `WRITE_API_KEY`
+- `CORS_ORIGIN` (optional)
+- `PORT` (optional)
 
 ## App
-The web app is a simple Next.js site which pulls the latest temperature reading from the API Gateway.
+The web app is a simple Next.js site that pulls the latest temperature from the Railway API.
 
 To install dependencies:
 
 ```bash
 cd app
-npm i
+pnpm install
+```
+
+Set up environment variables:
+
+```bash
+cd app
+cp .env.example .env
+```
+
+Update:
+
+```bash
+NEXT_PUBLIC_API_BASE_URL="https://your-railway-service.up.railway.app"
 ```
 
 To run:
 
 ```bash
-npm run develop
+pnpm dev
 ```
 
 To build:
 
 ```bash
-npm run build
+pnpm build
 ```
 
 ## Arduino
@@ -108,9 +117,10 @@ Update the credentials:
 ```c++
 const char WIFI_SSID[] = "network";
 const char WIFI_PASSWORD[] = "password";
-const char API_GATEWAY_ENDPOINT[] = "api.{YOUR_DOMAIN}";
+const char API_GATEWAY_ENDPOINT[] = "your-railway-service.up.railway.app";
+const char API_GATEWAY_PATH[] = "/arduino/write";
 const int API_GATEWAY_PORT = 443;
-const char API_KEY[] = "abc1234"; # Retrieve this value from Secrets Manager
+const char API_KEY[] = "replace-with-write-api-key";
 ```
 
 Connect the Arduino to your computer via USB and then deploy via the Arduino IDE.
