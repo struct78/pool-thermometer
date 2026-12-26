@@ -15,7 +15,7 @@ export default defineRailway(() => {
   const api = service("temperature-api", {
     source: github("struct78/pool-thermometer", {
       rootDirectory: ".",
-      branch: null,
+      branch: "feat/railway-migration",
     }),
     build: "pnpm --filter ./infrastructure run build",
     start: "pnpm --filter ./infrastructure run start",
@@ -35,7 +35,7 @@ export default defineRailway(() => {
   const web = service("temperature-web", {
     source: github("struct78/pool-thermometer", {
       rootDirectory: ".",
-      branch: null,
+      branch: "feat/railway-migration",
     }),
     build: "pnpm --filter ./app run build",
     start: "pnpm --filter ./app run start -- -H 0.0.0.0 -p $PORT",
