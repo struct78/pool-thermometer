@@ -9,7 +9,11 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "railway:plan": "railway config plan",
-    "railway:apply": "railway config apply"
+    "railway:apply": "railway config apply",
+    "alexa:manifest": "ask smapi update-skill-manifest --skill-id $ALEXA_SKILL_ID --stage development --manifest file:alexa/skill-package/skill.json",
+    "alexa:model": "ask smapi update-interaction-model --skill-id $ALEXA_SKILL_ID --stage development --locale en-AU --file file:alexa/skill-package/interactionModels/custom/en-AU.json",
+    "alexa:model:build": "ask smapi build-skill-interaction-model --skill-id $ALEXA_SKILL_ID --stage development --locale en-AU",
+    "alexa:model:status": "ask smapi get-interaction-model-build-status --skill-id $ALEXA_SKILL_ID --stage development --locale en-AU"
   },
   "workspaces": [
     "web",

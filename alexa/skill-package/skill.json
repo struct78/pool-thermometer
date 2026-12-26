@@ -1,0 +1,42 @@
+{
+  "manifest": {
+    "publishingInformation": {
+      "locales": {
+        "en-AU": {
+          "name": "Pool Thermometer",
+          "summary": "Get the latest pool temperature.",
+          "description": "Ask for the latest pool temperature reading from canwegointhepool.com.",
+          "examplePhrases": [
+            "Alexa, open Pool Thermometer",
+            "Alexa, ask Pool Thermometer what is the pool temperature"
+          ]
+        }
+      },
+      "isAvailableWorldwide": true,
+      "testingInstructions": "Invoke the skill and ask for the pool temperature.",
+      "category": "SMART_HOME",
+      "distributionCountries": []
+    },
+    "apis": {
+      "custom": {
+        "endpoint": {
+          "uri": "https://api.canwegointhepool.com/alexa"
+        }
+      }
+    },
+    "manifestVersion": "1.0",
+    "privacyAndCompliance": {
+      "allowsPurchases": false,
+      "usesPersonalInfo": false,
+      "isChildDirected": false,
+      "isExportCompliant": true,
+      "containsAds": false,
+      "locales": {
+        "en-AU": {
+          "privacyPolicyUrl": "https://canwegointhepool.com/privacy",
+          "termsOfUseUrl": "https://canwegointhepool.com/terms"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "interactionModel": {
+    "languageModel": {
+      "intents": [
+        {
+          "name": "AMAZON.CancelIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.HelpIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.StopIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.NavigateHomeIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.FallbackIntent",
+          "samples": []
+        },
+        {
+          "slots": [],
+          "name": "GetPoolTemperatureIntent",
+          "samples": [
+            "can we go in",
+            "what the temperature is",
+            "how cold is the pool",
+            "how warm is the pool",
+            "what is the pool temperature",
+            "what\u0027s the pool temperature",
+            "can we go in the pool"
+          ]
+        }
+      ],
+      "types": [],
+      "invocationName": "pool thermometer"
+    }
+  }
+}
