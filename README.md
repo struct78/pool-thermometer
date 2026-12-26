@@ -1,6 +1,6 @@
-# IOT Pool Temperature Sensor
+# Pool Thermometer
 
-[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=struct78_iot-pool-temperature-sensor&metric=alert_status&token=c19464f3e3829c4002e9b4fe9e740a7b943e53d2)](https://sonarcloud.io/summary/new_code?id=struct78_iot-pool-temperature-sensor) [![Bugs](https://sonarcloud.io/api/project_badges/measure?project=struct78_iot-pool-temperature-sensor&metric=bugs&token=c19464f3e3829c4002e9b4fe9e740a7b943e53d2)](https://sonarcloud.io/summary/new_code?id=struct78_iot-pool-temperature-sensor) [![Code Smells](https://sonarcloud.io/api/project_badges/measure?project=struct78_iot-pool-temperature-sensor&metric=code_smells&token=c19464f3e3829c4002e9b4fe9e740a7b943e53d2)](https://sonarcloud.io/summary/new_code?id=struct78_iot-pool-temperature-sensor) [![Coverage](https://sonarcloud.io/api/project_badges/measure?project=struct78_iot-pool-temperature-sensor&metric=coverage&token=c19464f3e3829c4002e9b4fe9e740a7b943e53d2)](https://sonarcloud.io/summary/new_code?id=struct78_iot-pool-temperature-sensor) [![Reliability Rating](https://sonarcloud.io/api/project_badges/measure?project=struct78_iot-pool-temperature-sensor&metric=reliability_rating&token=c19464f3e3829c4002e9b4fe9e740a7b943e53d2)](https://sonarcloud.io/summary/new_code?id=struct78_iot-pool-temperature-sensor) [![Security Rating](https://sonarcloud.io/api/project_badges/measure?project=struct78_iot-pool-temperature-sensor&metric=security_rating&token=c19464f3e3829c4002e9b4fe9e740a7b943e53d2)](https://sonarcloud.io/summary/new_code?id=struct78_iot-pool-temperature-sensor) [![Technical Debt](https://sonarcloud.io/api/project_badges/measure?project=struct78_iot-pool-temperature-sensor&metric=sqale_index&token=c19464f3e3829c4002e9b4fe9e740a7b943e53d2)](https://sonarcloud.io/summary/new_code?id=struct78_iot-pool-temperature-sensor) [![Maintainability Rating](https://sonarcloud.io/api/project_badges/measure?project=struct78_iot-pool-temperature-sensor&metric=sqale_rating&token=c19464f3e3829c4002e9b4fe9e740a7b943e53d2)](https://sonarcloud.io/summary/new_code?id=struct78_iot-pool-temperature-sensor) [![Vulnerabilities](https://sonarcloud.io/api/project_badges/measure?project=struct78_iot-pool-temperature-sensor&metric=vulnerabilities&token=c19464f3e3829c4002e9b4fe9e740a7b943e53d2)](https://sonarcloud.io/summary/new_code?id=struct78_iot-pool-temperature-sensor)
+[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=struct78_pool-thermometer&metric=alert_status&token=c19464f3e3829c4002e9b4fe9e740a7b943e53d2)](https://sonarcloud.io/summary/new_code?id=struct78_pool-thermometer) [![Bugs](https://sonarcloud.io/api/project_badges/measure?project=struct78_pool-thermometer&metric=bugs&token=c19464f3e3829c4002e9b4fe9e740a7b943e53d2)](https://sonarcloud.io/summary/new_code?id=struct78_pool-thermometer) [![Code Smells](https://sonarcloud.io/api/project_badges/measure?project=struct78_pool-thermometer&metric=code_smells&token=c19464f3e3829c4002e9b4fe9e740a7b943e53d2)](https://sonarcloud.io/summary/new_code?id=struct78_pool-thermometer) [![Coverage](https://sonarcloud.io/api/project_badges/measure?project=struct78_pool-thermometer&metric=coverage&token=c19464f3e3829c4002e9b4fe9e740a7b943e53d2)](https://sonarcloud.io/summary/new_code?id=struct78_pool-thermometer) [![Reliability Rating](https://sonarcloud.io/api/project_badges/measure?project=struct78_pool-thermometer&metric=reliability_rating&token=c19464f3e3829c4002e9b4fe9e740a7b943e53d2)](https://sonarcloud.io/summary/new_code?id=struct78_pool-thermometer) [![Security Rating](https://sonarcloud.io/api/project_badges/measure?project=struct78_pool-thermometer&metric=security_rating&token=c19464f3e3829c4002e9b4fe9e740a7b943e53d2)](https://sonarcloud.io/summary/new_code?id=struct78_pool-thermometer) [![Technical Debt](https://sonarcloud.io/api/project_badges/measure?project=struct78_pool-thermometer&metric=sqale_index&token=c19464f3e3829c4002e9b4fe9e740a7b943e53d2)](https://sonarcloud.io/summary/new_code?id=struct78_pool-thermometer) [![Maintainability Rating](https://sonarcloud.io/api/project_badges/measure?project=struct78_pool-thermometer&metric=sqale_rating&token=c19464f3e3829c4002e9b4fe9e740a7b943e53d2)](https://sonarcloud.io/summary/new_code?id=struct78_pool-thermometer) [![Vulnerabilities](https://sonarcloud.io/api/project_badges/measure?project=struct78_pool-thermometer&metric=vulnerabilities&token=c19464f3e3829c4002e9b4fe9e740a7b943e53d2)](https://sonarcloud.io/summary/new_code?id=struct78_pool-thermometer)
 
 This project was inspired by my children, who kept asking to go outside to check if the pool was warm or not. Which prompted some questions:
 
@@ -10,15 +10,15 @@ This project was inspired by my children, who kept asking to go outside to check
 
 #### Oh hell no
 
-![Cold](https://raw.githubusercontent.com/struct78/iot-pool-temperature-sensor/master/app/public/cold.png)
+![Cold](https://raw.githubusercontent.com/struct78/pool-thermometer/master/app/public/cold.png)
 
 #### You can go in, I'm just going to watch
 
-![Not bad](https://raw.githubusercontent.com/struct78/iot-pool-temperature-sensor/master/app/public/not-bad.png)
+![Not bad](https://raw.githubusercontent.com/struct78/pool-thermometer/master/app/public/not-bad.png)
 
 #### Woohoo! Let's go!
 
-![Perfect](https://raw.githubusercontent.com/struct78/iot-pool-temperature-sensor/master/app/public/perfect.png)
+![Perfect](https://raw.githubusercontent.com/struct78/pool-thermometer/master/app/public/perfect.png)
 
 ## How to install
 
@@ -124,7 +124,7 @@ Total Spend: AUD $185.76
 First create a `credentials.h` file.
 
 ```bash
-cd arduino/iot-pool-temperature-sensor
+cd arduino/pool-thermometer
 cp credentials.h.example credentials.h
 ```
 
@@ -143,9 +143,9 @@ Connect the Arduino to your computer via USB and then deploy via the Arduino IDE
 
 ### Diagram
 
-I've created a simple [Fritzing](https://fritzing.org) diagram which explains how to wire everything up: [Download Fritzing Diagram](https://raw.githubusercontent.com/struct78/iot-pool-temperature-sensor/master/arduino/diagram.fzz)
+I've created a simple [Fritzing](https://fritzing.org) diagram which explains how to wire everything up: [Download Fritzing Diagram](https://raw.githubusercontent.com/struct78/pool-thermometer/master/arduino/diagram.fzz)
 
-![IOT Pool Temperature Sensor Fritzing Diagram](https://raw.githubusercontent.com/struct78/iot-pool-temperature-sensor/master/arduino/diagram.svg)
+![Pool Thermometer Fritzing Diagram](https://raw.githubusercontent.com/struct78/pool-thermometer/master/arduino/diagram.svg)
 
 ## Known Issues
 

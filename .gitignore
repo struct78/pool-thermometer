@@ -12,4 +12,4 @@ infrastructure/.env
 infrastructure/dist
 
 # arduino
-arduino/iot-pool-temperature-sensor/credentials.h
+arduino/pool-thermometer/credentials.h

@@ -169,7 +169,7 @@ export const Query = ({
       <h6 className="text-xxs sm:text-xs">
         Stream last update {lastEventUpdated}
       </h6>
-      <Link href="https://github.com/struct78/iot-pool-temperature-sensor">
+      <Link href="https://github.com/struct78/pool-thermometer">
         <GithubLogo className="mt-8 h-4 w-4 md:h-8 md:w-8" />
       </Link>
     </main>

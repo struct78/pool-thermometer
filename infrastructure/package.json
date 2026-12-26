@@ -1,5 +1,5 @@
 {
-  "name": "@pool-temperature/infrastructure",
+  "name": "@pool-thermometer/infrastructure",
   "version": "0.1.0",
   "private": true,
   "scripts": {
