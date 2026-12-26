@@ -2,10 +2,10 @@
 
 This repository now uses Railway Infrastructure as Code (IaC) in `.railway/railway.ts`.
 
-The root directories are declared in IaC:
+The services use monorepo-root builds in IaC so Railway can see the root `pnpm-lock.yaml`:
 
-1. API service: `rootDirectory: "infrastructure"`
-2. Web app service: `rootDirectory: "app"`
+1. API service: `rootDirectory: "."` with `pnpm --filter ./infrastructure ...`
+2. Web app service: `rootDirectory: "."` with `pnpm --filter ./app ...`
 
 This is the replacement for deprecated Config as Code (`railway.json` / `railway.toml`).
 

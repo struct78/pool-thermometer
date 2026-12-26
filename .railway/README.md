@@ -19,4 +19,4 @@ railway config apply
 - `railway.json` files are deprecated and should be removed only after cutover.
 - Alexa endpoint should target the API service domain (for example `/alexa`), not the web app service.
 - Configure `ALEXA_SKILL_ID` in Railway variables before enabling production traffic.
-- IaC uses `npm run build` / `npm run start` for Railway runtime compatibility, while local development can still use `pnpm`.
+- IaC uses monorepo-root builds with `pnpm --filter ./infrastructure ...` and `pnpm --filter ./app ...` so Railway can use the root `pnpm-lock.yaml`.

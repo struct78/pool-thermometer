@@ -14,10 +14,11 @@ export default defineRailway(() => {
 
   const api = service("temperature-api", {
     source: github("struct78/pool-thermometer", {
-      rootDirectory: "infrastructure",
+      rootDirectory: ".",
+      branch: null,
     }),
-    build: "pnpm run build",
-    start: "pnpm run start",
+    build: "pnpm --filter ./infrastructure run build",
+    start: "pnpm --filter ./infrastructure run start",
     healthcheck: "/health",
     replicas: {
       "asia-southeast1-eqsg3a": 1,
@@ -33,10 +34,11 @@ export default defineRailway(() => {
 
   const web = service("temperature-web", {
     source: github("struct78/pool-thermometer", {
-      rootDirectory: "app",
+      rootDirectory: ".",
+      branch: null,
     }),
-    build: "pnpm run build",
-    start: "pnpm run start -- -H 0.0.0.0 -p $PORT",
+    build: "pnpm --filter ./app run build",
+    start: "pnpm --filter ./app run start -- -H 0.0.0.0 -p $PORT",
     replicas: {
       "asia-southeast1-eqsg3a": 1,
     },
