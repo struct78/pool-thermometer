@@ -19,7 +19,9 @@ export default defineRailway(() => {
     build: "npm run build",
     start: "npm run start",
     healthcheck: "/health",
-    replicas: 1,
+    replicas: {
+      "asia-southeast1-eqsg3a": 1,
+    },
     env: {
       DATABASE_URL: database.env.DATABASE_URL,
       REDIS_URL: cache.env.REDIS_URL,
@@ -35,6 +37,9 @@ export default defineRailway(() => {
     }),
     build: "npm run build",
     start: "npm run start -- -H 0.0.0.0 -p $PORT",
+    replicas: {
+      "asia-southeast1-eqsg3a": 1,
+    },
   })
 
   return project("pool-thermometer", {
