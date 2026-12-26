@@ -5,6 +5,12 @@ import { useEffect, useRef, useState } from "react"
 import { BiLogoGithub as GithubLogo } from "react-icons/bi"
 import { AnimatedNumber } from "../AnimatedNumber/AnimatedNumber"
 import { apiWebSocketUrl } from "~/lib/api"
+import {
+  getKeyFromTemperature,
+  temperatureBackgroundStyles,
+  temperatureEmojis,
+  type TemperatureFeel,
+} from "~/lib/temperature-theme"
 
 type QueryProps = {
   date: number
@@ -17,42 +23,6 @@ type TemperatureStreamPayload = {
   temperature: number
 }
 
-const styles = {
-  unknown: "bg-black",
-  cold: "bg-blue",
-  okay: "bg-purple",
-  warm: "bg-orange",
-  perfect: "bg-green",
-}
-
-const emojis = {
-  unknown: "😕",
-  cold: "🥶",
-  okay: "🤷",
-  warm: "👌",
-  perfect: "🌴",
-}
-
-const getKeyFromTemperature = (temperature?: number) => {
-  if (!temperature) {
-    return "unknown"
-  }
-
-  if (temperature < 20) {
-    return "cold"
-  }
-
-  if (temperature < 25) {
-    return "okay"
-  }
-
-  if (temperature < 28) {
-    return "warm"
-  }
-
-  return "perfect"
-}
-
 export const Query = ({
   date: serverDate,
   temperature: serverTemperature,
@@ -62,7 +32,7 @@ export const Query = ({
   const [date, setDate] = useState<number>(serverDate)
   const [lastEventTime, setLastEventTime] = useState<number>(serverDate)
   const [temperature, setTemperature] = useState<number>(serverTemperature)
-  const [feel, setFeel] = useState<keyof typeof styles>(
+  const [feel, setFeel] = useState<TemperatureFeel>(
     getKeyFromTemperature(temperature),
   )
 
@@ -168,7 +138,7 @@ export const Query = ({
 
   return (
     <main
-      className={`flex h-screen w-screen flex-col items-center justify-center text-white transition-colors duration-500 ${styles[feel]}`}
+      className={`flex h-screen w-screen flex-col items-center justify-center text-white transition-colors duration-500 ${temperatureBackgroundStyles[feel]}`}
     >
       <h1 className="text-md font-extralight leading-none sm:text-lg lg:text-xl">
         <AnimatedNumber
@@ -178,7 +148,7 @@ export const Query = ({
         />
         &deg;
       </h1>
-      <h5 className="text-sm sm:text-md">{emojis[feel]}</h5>
+      <h5 className="text-sm sm:text-md">{temperatureEmojis[feel]}</h5>
       <h6 className="text-xxs sm:text-xs">
         Pool temperature was measured {lastUpdatedDate}
       </h6>

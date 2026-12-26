@@ -1,6 +1,10 @@
 import Link from "next/link"
 import { TemperatureHistoryChart } from "~/components/TemperatureHistoryChart/TemperatureHistoryChart"
 import { apiBaseUrl } from "~/lib/api"
+import {
+  getKeyFromTemperature,
+  temperatureBackgroundStyles,
+} from "~/lib/temperature-theme"
 
 type TemperatureHistoryPoint = {
   id: string
@@ -22,17 +26,14 @@ const getTemperatureHistory = async (): Promise<TemperatureHistoryPoint[]> => {
 
 export default async function HistoryPage() {
   const points = await getTemperatureHistory()
+  const latest = points.at(-1)
+  const feel = getKeyFromTemperature(latest?.temperature)
 
   return (
-    <main className="bg-slate-950 text-slate-100 min-h-screen px-4 py-10">
-      <div className="mx-auto w-full max-w-5xl space-y-6">
-        <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-semibold">Pool Temperature History</h1>
-          <Link className="text-cyan-300 hover:text-cyan-200" href="/">
-            Back to live view
-          </Link>
-        </div>
-
+    <main
+      className={`min-h-screen px-4 py-10 text-white transition-colors duration-500 ${temperatureBackgroundStyles[feel]}`}
+    >
+      <div className="mx-auto flex min-h-screen w-full max-w-5xl flex-col items-center justify-center space-y-6">
         <TemperatureHistoryChart points={points} />
       </div>
     </main>
