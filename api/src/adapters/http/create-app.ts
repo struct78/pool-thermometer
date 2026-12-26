@@ -5,6 +5,7 @@ import {
   UnauthorizedError,
   ValidationError,
 } from "../../application/errors/application-errors"
+import { GetTemperatureHistory } from "../../application/use-cases/get-temperature-history"
 import { GetLatestTemperature } from "../../application/use-cases/get-latest-temperature"
 import { HealthCheck } from "../../application/use-cases/health-check"
 import { RecordTemperature } from "../../application/use-cases/record-temperature"
@@ -13,6 +14,7 @@ import { AlexaSkillRouter } from "./alexa-skill-router"
 export interface HttpApiDependencies {
   healthCheck: HealthCheck
   getLatestTemperature: GetLatestTemperature
+  getTemperatureHistory: GetTemperatureHistory
   recordTemperature: RecordTemperature
   alexaSkillRouter: AlexaSkillRouter
   corsOrigin: string
@@ -54,6 +56,20 @@ export class HttpApiApp {
 
         console.error(error)
         return res.status(500).json({ error: "Failed to load temperature" })
+      }
+    })
+
+    app.get("/app/history/30d", async (_req, res) => {
+      try {
+        const history = await this.dependencies.getTemperatureHistory.execute(30)
+        return res.status(200).json(history)
+      } catch (error) {
+        if (error instanceof ValidationError) {
+          return res.status(400).json({ error: error.message })
+        }
+
+        console.error(error)
+        return res.status(500).json({ error: "Failed to load temperature history" })
       }
     })
 

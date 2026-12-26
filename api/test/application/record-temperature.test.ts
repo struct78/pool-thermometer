@@ -24,6 +24,10 @@ class FakeRepository implements TemperatureRepository {
     return null
   }
 
+  async getSince(): Promise<TemperatureReading[]> {
+    return []
+  }
+
   async recordMeasurement(measurement: {
     date: number
     temperature: number

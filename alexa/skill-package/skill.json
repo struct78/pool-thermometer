@@ -10,6 +10,15 @@
             "Alexa, open Pool Thermometer",
             "Alexa, ask Pool Thermometer what is the pool temperature"
           ]
+        },
+        "en-US": {
+          "name": "Pool Thermometer",
+          "summary": "Get the latest pool temperature.",
+          "description": "Ask for the latest pool temperature reading from canwegointhepool.com.",
+          "examplePhrases": [
+            "Alexa, open Pool Thermometer",
+            "Alexa, ask Pool Thermometer what is the pool temperature"
+          ]
         }
       },
       "isAvailableWorldwide": true,
@@ -33,6 +42,10 @@
       "containsAds": false,
       "locales": {
         "en-AU": {
+          "privacyPolicyUrl": "https://canwegointhepool.com/privacy",
+          "termsOfUseUrl": "https://canwegointhepool.com/terms"
+        },
+        "en-US": {
           "privacyPolicyUrl": "https://canwegointhepool.com/privacy",
           "termsOfUseUrl": "https://canwegointhepool.com/terms"
         }

@@ -23,6 +23,18 @@ export class PostgresTemperatureRepository implements TemperatureRepository {
     return result.rows[0] ?? null
   }
 
+  async getSince(since: number): Promise<TemperatureReading[]> {
+    const result = await this.pool.query<TemperatureReading>(
+      `SELECT id::text AS id, temperature, date
+       FROM temperature_history
+       WHERE date >= $1
+       ORDER BY date ASC, id ASC`,
+      [since],
+    )
+
+    return result.rows
+  }
+
   async recordMeasurement(measurement: TemperatureMeasurement): Promise<void> {
     await this.pool.query(
       `INSERT INTO temperature_history (temperature, date)

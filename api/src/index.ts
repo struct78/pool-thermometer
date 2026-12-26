@@ -7,6 +7,7 @@ import { AlexaSkillRouter } from "./adapters/http/alexa-skill-router"
 import { HttpApiApp } from "./adapters/http/create-app"
 import { WebSocketTemperatureGateway } from "./adapters/http/websocket-temperature-gateway"
 import { GetLatestTemperature } from "./application/use-cases/get-latest-temperature"
+import { GetTemperatureHistory } from "./application/use-cases/get-temperature-history"
 import { HealthCheck } from "./application/use-cases/health-check"
 import { RecordTemperature } from "./application/use-cases/record-temperature"
 import { EnvironmentConfigProvider } from "./infrastructure/config"
@@ -25,6 +26,8 @@ const cache = config.redisUrl
   : new InMemoryTemperatureCache()
 const webSocketGateway = new WebSocketTemperatureGateway(cache, "/ws")
 const getLatestTemperature = new GetLatestTemperature(repository, cache)
+const timePort = new SystemTime()
+const getTemperatureHistory = new GetTemperatureHistory(repository, timePort)
 const alexaSkillRouter = new AlexaSkillRouter({
   getLatestTemperature,
   endpointPath: config.alexaEndpointPath,
@@ -36,10 +39,11 @@ const app = new HttpApiApp({
   corsOrigin: config.corsOrigin,
   healthCheck: new HealthCheck(repository),
   getLatestTemperature,
+  getTemperatureHistory,
   recordTemperature: new RecordTemperature(
     repository,
     cache,
-    new SystemTime(),
+    timePort,
     webSocketGateway,
     config.writeApiKey,
   ),

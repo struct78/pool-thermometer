@@ -48,6 +48,7 @@ pnpm install
 The service is configured by `.railway/railway.ts` and exposes:
 
 - `GET /app/read`
+- `GET /app/history/30d`
 - `POST /arduino/write`
 - `GET /ws` (WebSocket upgrade)
 - `POST /alexa` (Alexa skill webhook)

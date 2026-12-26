@@ -18,6 +18,10 @@ class FakeRepository implements TemperatureRepository {
     return this.latest
   }
 
+  async getSince(): Promise<TemperatureReading[]> {
+    return []
+  }
+
   async recordMeasurement(): Promise<void> {}
 }
 
