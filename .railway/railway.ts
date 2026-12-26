@@ -16,8 +16,8 @@ export default defineRailway(() => {
     source: github("struct78/pool-thermometer", {
       rootDirectory: "infrastructure",
     }),
-    build: "npm run build",
-    start: "npm run start",
+    build: "pnpm run build",
+    start: "pnpm run start",
     healthcheck: "/health",
     replicas: {
       "asia-southeast1-eqsg3a": 1,
@@ -35,8 +35,8 @@ export default defineRailway(() => {
     source: github("struct78/pool-thermometer", {
       rootDirectory: "app",
     }),
-    build: "npm run build",
-    start: "npm run start -- -H 0.0.0.0 -p $PORT",
+    build: "pnpm run build",
+    start: "pnpm run start -- -H 0.0.0.0 -p $PORT",
     replicas: {
       "asia-southeast1-eqsg3a": 1,
     },
