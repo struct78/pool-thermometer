@@ -39,7 +39,7 @@ export default defineRailway(() => {
       branch: "feat/railway-migration",
     }),
     build: "pnpm --filter ./web run build",
-    start: "pnpm --filter ./web run start -- -H 0.0.0.0 -p $PORT",
+    start: "pnpm --filter ./web exec next start -H 0.0.0.0 -p $PORT",
     replicas: {
       "asia-southeast1-eqsg3a": 1,
     },
