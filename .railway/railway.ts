@@ -26,6 +26,7 @@ export default defineRailway(() => {
     env: {
       DATABASE_URL: database.env.DATABASE_URL,
       REDIS_URL: cache.env.REDIS_URL,
+      NIXPACKS_NODE_VERSION: "26",
       ALEXA_SKILL_ID: preserve(),
       ALEXA_ENDPOINT_PATH: "/alexa",
       ALEXA_VERIFY_SIGNATURE: "true",
@@ -43,6 +44,7 @@ export default defineRailway(() => {
       "asia-southeast1-eqsg3a": 1,
     },
     env: {
+      NIXPACKS_NODE_VERSION: "26",
       NEXT_PUBLIC_API_BASE_URL: preserve(),
       NEXT_PUBLIC_API_WS_URL: preserve(),
     },
