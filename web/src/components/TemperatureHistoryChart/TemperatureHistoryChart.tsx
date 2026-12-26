@@ -65,7 +65,7 @@ export const TemperatureHistoryChart = ({
 
   return (
     <div className="flex flex-col items-center justify-center gap-8 rounded-xl p-4">
-      <div className="mb-3 text-center text-sm font-extralight uppercase leading-none text-white/90 sm:text-md">
+      <div className="mb-3 text-center text-sm font-extralight leading-none text-white/90 sm:text-md">
         Last 30 days
       </div>
       <div className="h-72 w-full">
