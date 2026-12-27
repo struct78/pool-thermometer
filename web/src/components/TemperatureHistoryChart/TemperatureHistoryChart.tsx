@@ -113,10 +113,13 @@ const HistoryChartSection = ({
                 tick={{ fontSize: 12 }}
               />
               <YAxis
-                domain={["dataMin - 1", "dataMax + 1"]}
+                domain={[
+                  (dataMin: number) => Math.floor(dataMin - 1),
+                  (dataMax: number) => Math.ceil(dataMax + 1),
+                ]}
                 stroke="rgba(255,255,255,0.8)"
                 tick={{ fontSize: 12 }}
-                unit="°C"
+                tickFormatter={(value: number) => `${Number(value).toFixed(1)}°C`}
               />
               <Tooltip
                 content={

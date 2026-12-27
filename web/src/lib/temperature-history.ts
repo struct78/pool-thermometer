@@ -151,12 +151,14 @@ export function buildAggregatedChartData(
 
   const data: TemperatureHistoryChartDataPoint[] = []
 
+  const roundToOneDecimal = (value: number) => Math.round(value * 10) / 10
+
   aggregated.forEach((bucket, index) => {
-    const avgTemperature = bucket.sum / bucket.count
+    const avgTemperature = roundToOneDecimal(bucket.sum / bucket.count)
     const previous = aggregated[index - 1]
 
     if (previous && bucket.date - previous.date > view.gapThresholdMs) {
-      const previousAvg = previous.sum / previous.count
+      const previousAvg = roundToOneDecimal(previous.sum / previous.count)
       const gapLabel = `${format(new Date(previous.date), view.hoverDateFormat)} to ${format(new Date(bucket.date), view.hoverDateFormat)}`
 
       data.push({
