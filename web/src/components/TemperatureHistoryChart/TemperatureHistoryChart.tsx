@@ -70,8 +70,9 @@ const TemperatureHistoryTooltip = ({
       </div>
       {showRange && (
         <div className="text-xxs text-white/70">
-          Avg of {point.sampleCount} readings ({point.minTemperature!.toFixed(1)}
-          –{point.maxTemperature!.toFixed(1)} °C)
+          Avg of {point.sampleCount} readings (
+          {point.minTemperature!.toFixed(1)}–{point.maxTemperature!.toFixed(1)}{" "}
+          °C)
         </div>
       )}
     </div>
@@ -176,7 +177,7 @@ export const TemperatureHistoryChart = ({
 
   return (
     <div className="flex w-full flex-col items-center justify-center gap-10 rounded-xl p-4">
-      <h1 className="text-center text-sm font-extralight leading-none text-white/90 sm:text-md">
+      <h1 className="text-center text-sm font-extralight leading-none text-white/90">
         History
       </h1>
       {charts.map(({ view, data }) => (
