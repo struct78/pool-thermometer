@@ -212,7 +212,7 @@ export const TemperatureHistoryChart = ({
           </LineChart>
         </ResponsiveContainer>
       </div>
-      <Link className="text-white/90 hover:text-white" href="/">
+      <Link className="text-white/90 underline hover:text-white" href="/">
         Back to live view
       </Link>
     </div>
