@@ -1,7 +1,7 @@
 "use client"
 
-import { format } from "date-fns"
 import Link from "next/link"
+import { useEffect, useMemo, useState } from "react"
 import {
   CartesianGrid,
   Line,
@@ -11,23 +11,14 @@ import {
   XAxis,
   YAxis,
 } from "recharts"
-
-type TemperatureHistoryPoint = {
-  id: string
-  date: number | string
-  temperature: number
-}
-
-type TemperatureHistoryChartDataPoint = {
-  id: string
-  date: number
-  temperature: number | null
-  solidTemperature: number | null
-  gapTemperature: number | null
-  label: string
-  hoverLabel: string
-  gapLabel?: string
-}
+import {
+  buildAggregatedChartData,
+  HISTORY_VIEWS,
+  normalizeHistoryPoints,
+  type HistoryViewConfig,
+  type TemperatureHistoryChartDataPoint,
+  type TemperatureHistoryPoint,
+} from "~/lib/temperature-history"
 
 interface TemperatureHistoryChartProps {
   points: TemperatureHistoryPoint[]
@@ -36,9 +27,11 @@ interface TemperatureHistoryChartProps {
 const TemperatureHistoryTooltip = ({
   active,
   payload,
+  gapThresholdLabel,
 }: {
   active?: boolean
   payload?: Array<{ payload: TemperatureHistoryChartDataPoint }>
+  gapThresholdLabel: string
 }) => {
   if (!active || !payload || payload.length === 0) {
     return null
@@ -56,10 +49,18 @@ const TemperatureHistoryTooltip = ({
         <div className="text-xxs text-white/80">
           {point.gapLabel ?? point.hoverLabel}
         </div>
-        <div className="text-xs font-semibold">Data gap (&gt; 5 minutes)</div>
+        <div className="text-xs font-semibold">
+          Data gap ({gapThresholdLabel})
+        </div>
       </div>
     )
   }
+
+  const showRange =
+    point.sampleCount &&
+    point.sampleCount > 1 &&
+    point.minTemperature !== undefined &&
+    point.maxTemperature !== undefined
 
   return (
     <div className="rounded-lg bg-black/80 px-3 py-2 text-white">
@@ -67,151 +68,120 @@ const TemperatureHistoryTooltip = ({
       <div className="text-xs font-semibold">
         {point.temperature.toFixed(1)} °C
       </div>
+      {showRange && (
+        <div className="text-xxs text-white/70">
+          Avg of {point.sampleCount} readings ({point.minTemperature!.toFixed(1)}
+          –{point.maxTemperature!.toFixed(1)} °C)
+        </div>
+      )}
     </div>
+  )
+}
+
+const HistoryChartSection = ({
+  view,
+  data,
+}: {
+  view: HistoryViewConfig
+  data: TemperatureHistoryChartDataPoint[]
+}) => {
+  return (
+    <section className="flex w-full flex-col gap-3">
+      <h2 className="text-center text-[1.5rem] font-extralight text-white/90 sm:text-[2rem]">
+        {view.title}
+      </h2>
+      {data.length === 0 ? (
+        <div className="rounded-xl p-6 text-center text-xs text-white/80">
+          {view.emptyMessage}
+        </div>
+      ) : (
+        <div className="h-72 w-full">
+          <ResponsiveContainer width="100%" height="100%">
+            <LineChart
+              data={data}
+              margin={{ left: 8, right: 12, top: 8, bottom: 8 }}
+            >
+              <CartesianGrid
+                strokeDasharray="3 3"
+                stroke="rgba(255,255,255,0.2)"
+              />
+              <XAxis
+                dataKey="label"
+                stroke="rgba(255,255,255,0.8)"
+                minTickGap={24}
+                tick={{ fontSize: 12 }}
+              />
+              <YAxis
+                domain={["dataMin - 1", "dataMax + 1"]}
+                stroke="rgba(255,255,255,0.8)"
+                tick={{ fontSize: 12 }}
+                unit="°C"
+              />
+              <Tooltip
+                content={
+                  <TemperatureHistoryTooltip
+                    gapThresholdLabel={view.gapThresholdLabel}
+                  />
+                }
+              />
+              <Line
+                type="monotone"
+                dataKey="solidTemperature"
+                stroke="#22d3ee"
+                strokeWidth={2}
+                dot={false}
+                activeDot={{ r: 5 }}
+              />
+              <Line
+                type="linear"
+                dataKey="gapTemperature"
+                stroke="#22d3ee"
+                strokeWidth={2}
+                strokeDasharray="2 2"
+                dot={false}
+                activeDot={false}
+              />
+            </LineChart>
+          </ResponsiveContainer>
+        </div>
+      )}
+    </section>
   )
 }
 
 export const TemperatureHistoryChart = ({
   points,
 }: TemperatureHistoryChartProps) => {
-  const GAP_THRESHOLD_MS = 5 * 60 * 1000
+  const [nowMs, setNowMs] = useState<number | null>(null)
 
-  const toEpochMs = (value: number | string): number | null => {
-    const parsed = Number(value)
-    return Number.isFinite(parsed) ? parsed : null
-  }
+  useEffect(() => {
+    setNowMs(Date.now())
+  }, [])
 
-  const normalizedPoints = points
-    .map((point) => {
-      const epochMs = toEpochMs(point.date)
+  const normalizedPoints = useMemo(
+    () => normalizeHistoryPoints(points),
+    [points],
+  )
 
-      if (epochMs === null) {
-        return null
-      }
-
-      return {
-        ...point,
-        date: epochMs,
-        temperature: point.temperature,
-      }
-    })
-    .filter(
-      (
-        point,
-      ): point is {
-        id: string
-        date: number
-        temperature: number
-      } => point !== null,
-    )
-
-  const data: TemperatureHistoryChartDataPoint[] = []
-
-  normalizedPoints.forEach((point, index) => {
-    const previous = normalizedPoints[index - 1]
-
-    if (previous && point.date - previous.date > GAP_THRESHOLD_MS) {
-      data.push({
-        id: `gap-break-${previous.id}-${point.id}`,
-        date: previous.date + 1,
-        temperature: null,
-        solidTemperature: null,
-        gapTemperature: null,
-        label: format(new Date(previous.date), "MMM d"),
-        hoverLabel: format(new Date(previous.date), "PPP p"),
-        gapLabel: `${format(new Date(previous.date), "PPP p")} to ${format(new Date(point.date), "PPP p")}`,
-      })
-
-      data.push({
-        id: `gap-start-${previous.id}-${point.id}`,
-        date: previous.date + 2,
-        temperature: null,
-        solidTemperature: null,
-        gapTemperature: previous.temperature,
-        label: format(new Date(previous.date), "MMM d"),
-        hoverLabel: format(new Date(previous.date), "PPP p"),
-        gapLabel: `${format(new Date(previous.date), "PPP p")} to ${format(new Date(point.date), "PPP p")}`,
-      })
-
-      data.push({
-        id: `gap-end-${previous.id}-${point.id}`,
-        date: point.date - 1,
-        temperature: null,
-        solidTemperature: null,
-        gapTemperature: point.temperature,
-        label: format(new Date(point.date), "MMM d"),
-        hoverLabel: format(new Date(point.date), "PPP p"),
-        gapLabel: `${format(new Date(previous.date), "PPP p")} to ${format(new Date(point.date), "PPP p")}`,
-      })
+  const charts = useMemo(() => {
+    if (nowMs === null) {
+      return []
     }
 
-    data.push({
-      id: point.id,
-      date: point.date,
-      temperature: point.temperature,
-      solidTemperature: point.temperature,
-      gapTemperature: null,
-      label: format(new Date(point.date), "MMM d"),
-      hoverLabel: format(new Date(point.date), "PPP p"),
-    })
-  })
-
-  if (data.length === 0) {
-    return (
-      <div className="rounded-xl p-6 text-white/90">
-        No temperature data for the last 30 days yet.
-      </div>
-    )
-  }
+    return HISTORY_VIEWS.map((view) => ({
+      view,
+      data: buildAggregatedChartData(normalizedPoints, view, nowMs),
+    }))
+  }, [normalizedPoints, nowMs])
 
   return (
-    <div className="flex w-full flex-col items-center justify-center gap-8 rounded-xl p-4">
-      <div className="mb-3 text-center text-sm font-extralight leading-none text-white/90 sm:text-md">
-        Last 30 days
-      </div>
-      <div className="h-72 w-full">
-        <ResponsiveContainer width="100%" height="100%">
-          <LineChart
-            data={data}
-            margin={{ left: 8, right: 12, top: 8, bottom: 8 }}
-          >
-            <CartesianGrid
-              strokeDasharray="3 3"
-              stroke="rgba(255,255,255,0.2)"
-            />
-            <XAxis
-              dataKey="label"
-              stroke="rgba(255,255,255,0.8)"
-              minTickGap={24}
-              tick={{ fontSize: 12 }}
-            />
-            <YAxis
-              domain={["dataMin - 1", "dataMax + 1"]}
-              stroke="rgba(255,255,255,0.8)"
-              tick={{ fontSize: 12 }}
-              unit="°C"
-            />
-            <Tooltip content={<TemperatureHistoryTooltip />} />
-            <Line
-              type="monotone"
-              dataKey="solidTemperature"
-              stroke="#22d3ee"
-              strokeWidth={1}
-              dot={false}
-              activeDot={{ r: 5 }}
-            />
-            <Line
-              type="linear"
-              dataKey="gapTemperature"
-              stroke="#22d3ee"
-              strokeWidth={2}
-              strokeDasharray="2 2"
-              dot={false}
-              activeDot={false}
-            />
-          </LineChart>
-        </ResponsiveContainer>
-      </div>
+    <div className="flex w-full flex-col items-center justify-center gap-10 rounded-xl p-4">
+      <h1 className="text-center text-sm font-extralight leading-none text-white/90 sm:text-md">
+        History
+      </h1>
+      {charts.map(({ view, data }) => (
+        <HistoryChartSection key={view.key} view={view} data={data} />
+      ))}
       <Link className="text-white/90 underline hover:text-white" href="/">
         Back to live view
       </Link>
