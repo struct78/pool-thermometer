@@ -30,6 +30,7 @@ const timePort = new SystemTime()
 const getTemperatureHistory = new GetTemperatureHistory(repository, timePort)
 const alexaSkillRouter = new AlexaSkillRouter({
   getLatestTemperature,
+  timePort,
   endpointPath: config.alexaEndpointPath,
   skillId: config.alexaSkillId,
   verifySignature: config.alexaVerifySignature,

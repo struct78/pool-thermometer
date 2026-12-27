@@ -8,48 +8,76 @@ import {
   SkillBuilders,
 } from "ask-sdk-core"
 import { ExpressAdapter } from "ask-sdk-express-adapter"
+import { formatDistance } from "date-fns"
 import { NotFoundError } from "../../application/errors/application-errors"
+import type { TimePort } from "../../application/ports/time-port"
 import { GetLatestTemperature } from "../../application/use-cases/get-latest-temperature"
+import type { TemperatureReading } from "../../domain/temperature-reading"
 
 export interface AlexaSkillRouterDependencies {
   getLatestTemperature: GetLatestTemperature
+  timePort: TimePort
   endpointPath: string
   skillId: string | null
   verifySignature: boolean
 }
 
+export function formatLatestTemperatureSpeech(
+  latest: TemperatureReading,
+  nowTimestampMs: number,
+): string {
+  const distance = formatDistance(
+    new Date(latest.date),
+    new Date(nowTimestampMs),
+    { includeSeconds: true },
+  )
+  return `The pool is ${latest.temperature.toFixed(1)} degrees. Last measurement was ${distance} ago.`
+}
+
+async function buildLatestTemperatureSpeech(
+  getLatestTemperature: GetLatestTemperature,
+  timePort: TimePort,
+): Promise<string> {
+  try {
+    const latest = await getLatestTemperature.execute()
+    return formatLatestTemperatureSpeech(latest, timePort.now())
+  } catch (error) {
+    if (error instanceof NotFoundError) {
+      return "I don't have a pool temperature reading yet."
+    }
+
+    return "I had trouble reading the latest pool temperature right now."
+  }
+}
+
 class LaunchRequestHandler implements RequestHandler {
-  constructor(private readonly getLatestTemperature: GetLatestTemperature) {}
+  constructor(
+    private readonly getLatestTemperature: GetLatestTemperature,
+    private readonly timePort: TimePort,
+  ) {}
 
   canHandle(handlerInput: HandlerInput): boolean {
     return getRequestType(handlerInput.requestEnvelope) === "LaunchRequest"
   }
 
   async handle(handlerInput: HandlerInput) {
-    const speechText = await this.buildLatestTemperatureSpeech()
+    const speechText = await buildLatestTemperatureSpeech(
+      this.getLatestTemperature,
+      this.timePort,
+    )
 
     return handlerInput.responseBuilder
       .speak(speechText)
       .reprompt("You can say, what's the pool temperature?")
       .getResponse()
   }
-
-  private async buildLatestTemperatureSpeech(): Promise<string> {
-    try {
-      const latest = await this.getLatestTemperature.execute()
-      return `The latest pool temperature is ${latest.temperature.toFixed(1)} degrees celsius.`
-    } catch (error) {
-      if (error instanceof NotFoundError) {
-        return "I don't have a pool temperature reading yet."
-      }
-
-      return "I had trouble reading the latest pool temperature right now."
-    }
-  }
 }
 
 class GetPoolTemperatureIntentHandler implements RequestHandler {
-  constructor(private readonly getLatestTemperature: GetLatestTemperature) {}
+  constructor(
+    private readonly getLatestTemperature: GetLatestTemperature,
+    private readonly timePort: TimePort,
+  ) {}
 
   canHandle(handlerInput: HandlerInput): boolean {
     return (
@@ -59,25 +87,12 @@ class GetPoolTemperatureIntentHandler implements RequestHandler {
   }
 
   async handle(handlerInput: HandlerInput) {
-    try {
-      const latest = await this.getLatestTemperature.execute()
+    const speechText = await buildLatestTemperatureSpeech(
+      this.getLatestTemperature,
+      this.timePort,
+    )
 
-      return handlerInput.responseBuilder
-        .speak(
-          `The latest pool temperature is ${latest.temperature.toFixed(1)} degrees celsius.`,
-        )
-        .getResponse()
-    } catch (error) {
-      if (error instanceof NotFoundError) {
-        return handlerInput.responseBuilder
-          .speak("I don't have a pool temperature reading yet.")
-          .getResponse()
-      }
-
-      return handlerInput.responseBuilder
-        .speak("I had trouble reading the latest pool temperature right now.")
-        .getResponse()
-    }
+    return handlerInput.responseBuilder.speak(speechText).getResponse()
   }
 }
 
@@ -169,9 +184,13 @@ export class AlexaSkillRouter {
   register(app: Application): void {
     const skillBuilder = SkillBuilders.custom()
       .addRequestHandlers(
-        new LaunchRequestHandler(this.dependencies.getLatestTemperature),
+        new LaunchRequestHandler(
+          this.dependencies.getLatestTemperature,
+          this.dependencies.timePort,
+        ),
         new GetPoolTemperatureIntentHandler(
           this.dependencies.getLatestTemperature,
+          this.dependencies.timePort,
         ),
         new HelpIntentHandler(),
         new CancelAndStopIntentHandler(),

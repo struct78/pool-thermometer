@@ -29,7 +29,8 @@
     "apis": {
       "custom": {
         "endpoint": {
-          "uri": "https://api.canwegointhepool.com/alexa"
+          "uri": "https://temperature-api-production.up.railway.app/alexa",
+          "sslCertificateType": "Wildcard"
         }
       }
     },
