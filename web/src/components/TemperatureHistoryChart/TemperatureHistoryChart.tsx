@@ -49,8 +49,10 @@ const TemperatureHistoryTooltip = ({
 
   return (
     <div className="rounded-lg bg-black/80 px-3 py-2 text-white">
-      <div className="text-xs text-white/80">{point.hoverLabel}</div>
-      <div className="text-sm font-semibold">{point.temperature.toFixed(1)} °C</div>
+      <div className="text-xxs text-white/80">{point.hoverLabel}</div>
+      <div className="text-xs font-semibold">
+        {point.temperature.toFixed(1)} °C
+      </div>
     </div>
   )
 }
