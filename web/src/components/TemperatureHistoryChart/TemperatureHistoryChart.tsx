@@ -18,8 +18,41 @@ type TemperatureHistoryPoint = {
   temperature: number
 }
 
+type TemperatureHistoryChartDataPoint = {
+  id: string
+  date: number
+  temperature: number
+  label: string
+  hoverLabel: string
+}
+
 interface TemperatureHistoryChartProps {
   points: TemperatureHistoryPoint[]
+}
+
+const TemperatureHistoryTooltip = ({
+  active,
+  payload,
+}: {
+  active?: boolean
+  payload?: Array<{ payload: TemperatureHistoryChartDataPoint }>
+}) => {
+  if (!active || !payload || payload.length === 0) {
+    return null
+  }
+
+  const point = payload[0]?.payload
+
+  if (!point) {
+    return null
+  }
+
+  return (
+    <div className="rounded-lg bg-black/80 px-3 py-2 text-white">
+      <div className="text-xs text-white/80">{point.hoverLabel}</div>
+      <div className="text-sm font-semibold">{point.temperature.toFixed(1)} °C</div>
+    </div>
+  )
 }
 
 export const TemperatureHistoryChart = ({
@@ -42,6 +75,7 @@ export const TemperatureHistoryChart = ({
         ...point,
         date: epochMs,
         label: format(new Date(epochMs), "MMM d"),
+        hoverLabel: format(new Date(epochMs), "PPP p"),
       }
     })
     .filter(
@@ -52,6 +86,7 @@ export const TemperatureHistoryChart = ({
         date: number
         temperature: number
         label: string
+        hoverLabel: string
       } => point !== null,
     )
 
@@ -90,14 +125,7 @@ export const TemperatureHistoryChart = ({
               tick={{ fontSize: 12 }}
               unit="°C"
             />
-            <Tooltip
-              contentStyle={{
-                backgroundColor: "rgba(0,0,0,0.8)",
-                border: "none",
-                borderRadius: "0.5rem",
-              }}
-              labelStyle={{ color: "#f8fafc" }}
-            />
+            <Tooltip content={<TemperatureHistoryTooltip />} />
             <Line
               type="monotone"
               dataKey="temperature"
